@@ -1,2 +1,0 @@
-# monga-tech
-my portfolio

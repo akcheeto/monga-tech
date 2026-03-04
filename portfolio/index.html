@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://monga.tech/" />
+    <meta property="og:title" content="Akshit Monga" />
+    <meta property="og:description" content="my portfolio and website" />
+    <meta property="og:image" content="https://cdn.jsdelivr.net/gh/akcheeto/webgl-landing@main/preview2.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@akcheeto" />
+    <meta name="twitter:title" content="Akshit Monga" />
+    <meta name="twitter:description" content="my portfolio and website" />
+    <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/akcheeto/webgl-landing@main/preview2.png" />
+    <title>Portfolio - Akshit Monga</title>
+    <link rel="shortcut icon" href="../assets/favicon.png" type="image/png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-animation" id="bgAnimation"></div>
+
+    <header class="header">
+        <nav class="nav-container">
+            <a href="../" class="logo">
+                <img src="../assets/images/logo.png" alt="AM Logo" />
+            </a>
+            <ul class="nav-links">
+                <li><a href="../">Home</a></li>
+                <li><a href="#experience">Experience</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#skills">Skills</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <!-- Hero -->
+        <section class="hero" id="home">
+            <a href="https://www.linkedin.com/in/ak-creates/" target="_blank" style="text-decoration: none; color: inherit; display: block;">
+                <h1 class="hero-title">AKSHIT MONGA</h1>
+            </a>
+            <p class="hero-subtitle" style="max-width: 580px; margin: 0 auto 20px auto;">Biomedical Engineering graduate pursuing an Electrical & Computer Engineering Master's soon. I combine software and hardware to improve how we interact with medical devices. Deeply interested in Brain-Computer Interfaces and Neurotech.</p>
+
+            <div class="bio-stats">
+                <a href="#experience" style="text-decoration: none; color: inherit;">
+                    <div class="stat-card" style="transition: transform 0.2s ease; cursor: pointer;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                        <div class="stat-number" data-value="2">0</div>
+                        <div class="stat-label">Years Industry Experience</div>
+                    </div>
+                </a>
+                <a href="#projects" style="text-decoration: none; color: inherit;">
+                    <div class="stat-card" style="transition: transform 0.2s ease; cursor: pointer;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                        <div class="stat-number" data-value="5">0</div>
+                        <div class="stat-label">Engineering Projects</div>
+                    </div>
+                </a>
+                <a href="#skills" style="text-decoration: none; color: inherit;">
+                    <div class="stat-card" style="transition: transform 0.2s ease; cursor: pointer;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                        <div class="stat-number" data-value="15">0</div>
+                        <div class="stat-label">Technical Skills</div>
+                    </div>
+                </a>
+            </div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="toggleResume()" id="resumeToggleBtn"
+                    style="display:inline-block; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#00f5ff; padding:16px 40px; border-radius:30px; font-size:1.1rem; font-weight:600; font-family:'JetBrains Mono',monospace; transition:all 0.2s ease; cursor:pointer; outline:none;"
+                    onmouseover="this.style.background='rgba(0,245,255,0.1)';this.style.borderColor='rgba(0,245,255,0.3)'"
+                    onmouseout="this.style.background='rgba(255,255,255,0.05)';this.style.borderColor='rgba(255,255,255,0.1)'">
+                    <span style="display:flex;align-items:center;gap:10px;">
+                        <img src="../assets/images/logo.png" alt="AM" style="width:2rem;height:auto;" />
+                        My Resume
+                    </span>
+                </button>
+            </div>
+
+            <div id="resumeContainer" style="display:none; max-width:900px; margin:30px auto; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:20px; padding:30px; opacity:0; transform:translateY(-10px);">
+                <iframe src="../assets/docs/resume.pdf" style="width:100%; height:800px; border:none; border-radius:10px;"></iframe>
+            </div>
+        </section>
+
+        <!-- Professional Experience -->
+        <section class="experience" id="experience">
+            <h2 class="section-title">Professional Experience</h2>
+
+            <!-- Ascend / Eurofins -->
+            <div class="experience-card">
+                <div class="experience-header">
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <img src="../assets/images/ascend-logo.png" alt="Ascend Clinical" style="height:35px; width:auto; object-fit:contain; border-radius:6px;">
+                        <div>
+                            <h3 class="experience-company">Ascend Clinical · Eurofins</h3>
+                            <h4 class="experience-title">Medical Laboratory Assistant</h4>
+                        </div>
+                    </div>
+                    <div class="experience-date">July 2025 – Jan 2026</div>
+                </div>
+                <div class="experience-description">
+                    <ul class="experience-highlights">
+                        <li>Ran daily testing and QC in a CLIA-regulated clinical lab, processing 200+ patient samples per day across multiple assay platforms</li>
+                        <li>Managed LIMS documentation for 500+ samples weekly — tracked problem accessions, flagged deviations, and coordinated corrective actions</li>
+                        <li>Worked across departments and with Boston Heart Diagnostics to resolve missing tests and optimize sample shipping logistics</li>
+                        <li>Set up automated instruments and troubleshot hardware issues to maintain testing continuity</li>
+                    </ul>
+                    <div style="margin-top:15px; display:flex; flex-wrap:wrap; gap:8px;">
+                        <span class="tech-tag" data-cat="bio" style="opacity:1;transform:none;">CLIA</span>
+                        <span class="tech-tag" data-cat="bio" style="opacity:1;transform:none;">CAP</span>
+                        <span class="tech-tag" data-cat="data" style="opacity:1;transform:none;">LIMS</span>
+                        <span class="tech-tag" data-cat="bio" style="opacity:1;transform:none;">Root Cause Analysis</span>
+                        <span class="tech-tag" data-cat="bio" style="opacity:1;transform:none;">V&V</span>
+                        <span class="tech-tag" data-cat="eng" style="opacity:1;transform:none;">ISO 15189</span>
+                        <span class="tech-tag" data-cat="bio" style="opacity:1;transform:none;">Quality Control</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jabil -->
+            <div class="experience-card">
+                <div class="experience-header">
+                    <div style="display:flex; align-items:center; gap:15px;">
+                        <img src="../assets/images/jabil-logo.png" alt="Jabil" style="height:35px; width:auto; object-fit:contain;">
+                        <div>
+                            <h3 class="experience-company">Jabil Circuit, Inc.</h3>
+                            <h4 class="experience-title">R&D Engineering Intern</h4>
+                        </div>
+                    </div>
+                    <div class="experience-date">Aug 2024 – June 2025</div>
+                </div>
+                <div class="experience-description">
+                    <ul class="experience-highlights">
+                        <li>Built an AI-powered Design for Excellence (DfX) knowledge system that cut engineering design review time by 87%</li>
+                        <li>Engineered the full RAG pipeline from scratch: Python, LangChain, ChromaDB, and GPT-4o, trained on 500+ pages of internal manufacturing docs</li>
+                        <li>Designed the semantic search layer using OpenAI embeddings and RetrievalQA to surface machine-specific constraints</li>
+                        <li>Validated with real manufacturing engineers through controlled benchmarks — consistently showed 70%+ time savings</li>
+                        <li>Gained formal lab training in R&D instrumentation, experimental design (DOE), SOPs, and data management</li>
+                    </ul>
+                    <div style="margin-top:15px; display:flex; flex-wrap:wrap; gap:8px;">
+                        <span class="tech-tag" data-cat="lang" style="opacity:1;transform:none;">Python</span>
+                        <span class="tech-tag" data-cat="ai" style="opacity:1;transform:none;">LangChain</span>
+                        <span class="tech-tag" data-cat="data" style="opacity:1;transform:none;">ChromaDB</span>
+                        <span class="tech-tag" data-cat="ai" style="opacity:1;transform:none;">GPT-4o</span>
+                        <span class="tech-tag" data-cat="ai" style="opacity:1;transform:none;">RAG</span>
+                        <span class="tech-tag" data-cat="infra" style="opacity:1;transform:none;">Azure</span>
+                        <span class="tech-tag" data-cat="eng" style="opacity:1;transform:none;">Agile</span>
+                        <span class="tech-tag" data-cat="eng" style="opacity:1;transform:none;">ISO 13485</span>
+                        <span class="tech-tag" data-cat="eng" style="opacity:1;transform:none;">DOE</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technical Projects & Research -->
+        <section class="projects" id="projects">
+            <h2 class="section-title">Technical Projects & Research</h2>
+
+            <div class="projects-grid">
+                <!-- 1: BioMEMs Prosthetic -->
+                <div class="project-card" onclick="openModal('modal2')">
+                    <div class="project-image">
+                        <img src="../assets/images/emg-envelope.png" alt="EMG Data" style="width:100%;height:100%;object-fit:cover;pointer-events:none;">
+                    </div>
+                    <div class="project-content">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                            <h3 class="project-title">BioMEMs Prosthetic Hand</h3>
+                            <span style="font-size:0.75rem;padding:3px 8px;border-radius:4px;border:1px solid #57d364;color:#57d364;font-family:'JetBrains Mono',monospace;white-space:nowrap;">open source</span>
+                        </div>
+                        <p class="project-description">EMG-controlled prosthetic hand using MyoWare biosensors and Arduino. Real-time signal processing drives servo motors for individual finger actuation — 85%+ classification accuracy.</p>
+                        <div class="project-tech">
+                            <span class="tech-tag" data-cat="hw">Arduino</span>
+                            <span class="tech-tag" data-cat="hw">Signal Processing</span>
+                            <span class="tech-tag" data-cat="hw">MyoWare EMG</span>
+                            <span class="tech-tag" data-cat="eng">3D Printing</span>
+                            <span class="tech-tag" data-cat="eng">System Design</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2: DfX Chatbot -->
+                <div class="project-card" onclick="openModal('modal1')">
+                    <div class="project-image">
+                        <img src="../assets/images/dfx-chatbot.png" alt="DfX Chatbot" style="width:100%;height:100%;object-fit:cover;pointer-events:none;">
+                    </div>
+                    <div class="project-content">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                            <h3 class="project-title">AI Chatbot for Design Manufacturability</h3>
+                            <span style="font-size:0.75rem;padding:3px 8px;border-radius:4px;border:1px solid #f47067;color:#f47067;font-family:'JetBrains Mono',monospace;white-space:nowrap;">closed source</span>
+                        </div>
+                        <p class="project-description">Built a RAG-based AI assistant at Jabil that slashed design review times by up to 87%. Trained on 500+ pages of internal manufacturing docs, deployed on Azure with Teams integration.</p>
+                        <div class="project-tech">
+                            <span class="tech-tag" data-cat="lang">Python</span>
+                            <span class="tech-tag" data-cat="ai">LangChain</span>
+                            <span class="tech-tag" data-cat="data">ChromaDB</span>
+                            <span class="tech-tag" data-cat="ai">GPT-4o</span>
+                            <span class="tech-tag" data-cat="ai">RAG</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3: Stent -->
+                <div class="project-card" onclick="openModal('modal4')">
+                    <div class="project-image">
+                        <img src="../assets/images/stent-1.png" alt="Coronary Stent FEA" style="width:100%;height:100%;object-fit:cover;pointer-events:none;">
+                    </div>
+                    <div class="project-content">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                            <h3 class="project-title">Coronary Stent Design & FEA</h3>
+                            <span style="font-size:0.75rem;padding:3px 8px;border-radius:4px;border:1px solid #57d364;color:#57d364;font-family:'JetBrains Mono',monospace;white-space:nowrap;">open source</span>
+                        </div>
+                        <p class="project-description">Designed three stent geometries in SolidWorks and ran non-linear FEA in ANSYS. Compared nitinol vs. Ti-6Al-4V for fatigue life, fabricated prototypes via resin printing.</p>
+                        <div class="project-tech">
+                            <span class="tech-tag" data-cat="eng">SolidWorks</span>
+                            <span class="tech-tag" data-cat="eng">ANSYS</span>
+                            <span class="tech-tag" data-cat="eng">FEA</span>
+                            <span class="tech-tag" data-cat="eng">Rapid Prototyping</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4: PFA Catheter -->
+                <div class="project-card" onclick="openModal('modal5')">
+                    <div class="project-image">
+                        <img src="../assets/images/pfa-catheter.jpg" alt="PFA Catheter" style="width:100%;height:100%;object-fit:cover;pointer-events:none;">
+                    </div>
+                    <div class="project-content">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                            <h3 class="project-title">PFA Catheter Design & Research</h3>
+                            <span style="font-size:0.75rem;padding:3px 8px;border-radius:4px;border:1px solid #f47067;color:#f47067;font-family:'JetBrains Mono',monospace;white-space:nowrap;">closed source</span>
+                        </div>
+                        <p class="project-description">Researched and designed a novel Pulsed Field Ablation catheter for atrial fibrillation. Interviewed cardiologists and R&D engineers to develop a flower-configuration with contact-force sensing.</p>
+                        <div class="project-tech">
+                            <span class="tech-tag" data-cat="bio">Medical Device Design</span>
+                            <span class="tech-tag" data-cat="bio">Electrophysiology</span>
+                            <span class="tech-tag" data-cat="bio">Regulatory Affairs</span>
+                            <span class="tech-tag" data-cat="data">Industry Research</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5: Microneedle -->
+                <div class="project-card" onclick="openModal('modal3')">
+                    <div class="project-image">
+                        <iframe width="100%" height="100%" src="https://www.youtube.com/embed/Rw4mbitg494?si=3QgCcs77x8iKC2s1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="border-radius:0;display:block;pointer-events:none;"></iframe>
+                    </div>
+                    <div class="project-content">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                            <h3 class="project-title">Microneedle Insulin Delivery</h3>
+                            <span style="font-size:0.75rem;padding:3px 8px;border-radius:4px;border:1px solid #57d364;color:#57d364;font-family:'JetBrains Mono',monospace;white-space:nowrap;">open source</span>
+                        </div>
+                        <p class="project-description">Simulated microneedle-based insulin delivery in COMSOL, optimizing needle geometry and modeling drug diffusion kinetics. Validated with 3D-printed prototypes in agarose tissue analogs.</p>
+                        <div class="project-tech">
+                            <span class="tech-tag" data-cat="eng">COMSOL</span>
+                            <span class="tech-tag" data-cat="eng">CFD</span>
+                            <span class="tech-tag" data-cat="bio">Diffusion Modeling</span>
+                            <span class="tech-tag" data-cat="eng">3D Printing</span>
+                            <span class="tech-tag" data-cat="bio">Pharmacokinetics</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6: Finger Prosthesis -->
+                <div class="project-card" onclick="openModal('modal6')">
+                    <div class="project-image">
+                        <iframe width="100%" height="100%" src="https://www.youtube.com/embed/XLHgE2Hd5W0?si=Ge0APHot_BzP3V2E" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="border-radius:0;display:block;pointer-events:none;"></iframe>
+                    </div>
+                    <div class="project-content">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                            <h3 class="project-title">Finger Prosthesis Assembly</h3>
+                            <span style="font-size:0.75rem;padding:3px 8px;border-radius:4px;border:1px solid #57d364;color:#57d364;font-family:'JetBrains Mono',monospace;white-space:nowrap;">open source</span>
+                        </div>
+                        <p class="project-description">One of my first CAD assemblies — modeled every component from scratch with variable sizing for different finger dimensions. A foundational project I want to revisit at a higher fidelity.</p>
+                        <div class="project-tech">
+                            <span class="tech-tag" data-cat="eng">SolidWorks</span>
+                            <span class="tech-tag" data-cat="eng">3D CAD</span>
+                            <span class="tech-tag" data-cat="bio">Prosthetic Design</span>
+                            <span class="tech-tag" data-cat="eng">Mechanical Assembly</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills -->
+        <section class="skills" id="skills">
+            <h2 class="section-title">Technical Skills</h2>
+            <div class="skills-categories">
+                <div class="skill-category">
+                    <h3>Lab Techniques</h3>
+                    <div class="skill-list">
+                        <span class="skill-item">ELISA</span>
+                        <span class="skill-item">HPLC</span>
+                        <span class="skill-item">LC-MS</span>
+                        <span class="skill-item">PCR</span>
+                        <span class="skill-item">Gel Electrophoresis</span>
+                        <span class="skill-item">SEM</span>
+                        <span class="skill-item">FTIR</span>
+                        <span class="skill-item">MALS</span>
+                        <span class="skill-item">Cell Culture</span>
+                        <span class="skill-item">Western Blot</span>
+                        <span class="skill-item">Quality Control</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <h3>Programming & AI</h3>
+                    <div class="skill-list">
+                        <span class="skill-item">Python</span>
+                        <span class="skill-item">PyTorch</span>
+                        <span class="skill-item">NumPy</span>
+                        <span class="skill-item">Pandas</span>
+                        <span class="skill-item">Scikit-learn</span>
+                        <span class="skill-item">LangChain</span>
+                        <span class="skill-item">JavaScript</span>
+                        <span class="skill-item">R</span>
+                        <span class="skill-item">Git/GitHub</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <h3>Engineering & CAD</h3>
+                    <div class="skill-list">
+                        <span class="skill-item">SolidWorks (Certified)</span>
+                        <span class="skill-item">COMSOL Multiphysics</span>
+                        <span class="skill-item">ANSYS</span>
+                        <span class="skill-item">MATLAB</span>
+                        <span class="skill-item">LabVIEW</span>
+                        <span class="skill-item">FEA</span>
+                        <span class="skill-item">3D Printing</span>
+                        <span class="skill-item">Rapid Prototyping</span>
+                    </div>
+                </div>
+                <div class="skill-category">
+                    <h3>Hardware & Embedded</h3>
+                    <div class="skill-list">
+                        <span class="skill-item">Arduino</span>
+                        <span class="skill-item">Raspberry Pi</span>
+                        <span class="skill-item">Microcontrollers</span>
+                        <span class="skill-item">Signal Processing</span>
+                        <span class="skill-item">EMG/Biosensors</span>
+                        <span class="skill-item">Statistical Analysis</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section class="contact" id="contact">
+            <h2 class="section-title">Get In Touch</h2>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <span class="email-display" onclick="copyToClipboard('akshitmonga1@gmail.com', this)" style="cursor:pointer;color:#00f5ff;transition:color 0.2s ease;" title="Click to copy">akshitmonga1 [at] gmail [dot] com</span>
+                </div>
+                <div class="contact-item">
+                    <a href="https://www.linkedin.com/in/ak-creates/" target="_blank">LinkedIn</a>
+                </div>
+                <div class="contact-item">
+                    <a href="../assets/docs/resume.pdf" target="_blank">Resume</a>
+                </div>
+                <div class="contact-item">
+                    <a href="https://www.monga.tech" target="_blank">monga.tech</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- How I Made This -->
+        <div style="text-align:center; margin:60px 0 30px 0;">
+            <a href="https://github.com/akcheeto/webgl-landing" class="made-btn" target="_blank" rel="noopener"
+                style="display:inline-block; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#ffffff; padding:20px 60px; border-radius:30px; text-decoration:none; font-size:1.2rem; font-weight:600; font-family:'JetBrains Mono',monospace; transition:all 0.2s ease; opacity:0; transform:translateY(12px);"
+                onmouseover="this.style.background='rgba(0,245,255,0.1)';this.style.borderColor='rgba(0,245,255,0.3)'"
+                onmouseout="this.style.background='rgba(255,255,255,0.05)';this.style.borderColor='rgba(255,255,255,0.1)'">
+                How I Made This Website
+            </a>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 Akshit Monga. Built with curiosity and too much caffeine.</p>
+    </footer>
+
+    <!-- ============ MODALS ============ -->
+
+    <!-- Modal 1: DfX Chatbot -->
+    <div id="modal1" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('modal1')">&times;</span>
+                <div class="modal-title">AI Chatbot for Design Manufacturability</div>
+                <div class="modal-subtitle">RAG-Powered Knowledge System · Jabil R&D</div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-description">During my R&D internship at Jabil, I led the development of an AI assistant that fundamentally changed how engineers access manufacturing guidelines. The problem was simple — engineers were spending way too long digging through documentation to find design constraints. Our 4-person team built a chatbot that could answer those questions in seconds.</div>
+                <div class="modal-description">The system is a full RAG pipeline: we ingested 500+ pages of internal DfX documentation, chunked and embedded them into ChromaDB, and wired it up to GPT-4o through LangChain. Engineers ask a question in natural language, and it pulls the most relevant constraints with source references. We deployed it on Azure with Microsoft Teams integration so it fit into existing workflows.</div>
+                <div style="background:rgba(255,255,255,0.05);border-radius:15px;padding:20px;margin:20px 0;">
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:15px;text-align:center;">
+                        <div><div style="font-size:1.8rem;font-weight:700;color:#00f5ff;">87%</div><div style="color:#999;font-size:0.85rem;">Faster Design Reviews</div></div>
+                        <div><div style="font-size:1.8rem;font-weight:700;color:#00f5ff;">70%+</div><div style="color:#999;font-size:0.85rem;">Time Savings (Benchmarked)</div></div>
+                        <div><div style="font-size:1.8rem;font-weight:700;color:#00f5ff;">500+</div><div style="color:#999;font-size:0.85rem;">Pages of Docs Indexed</div></div>
+                    </div>
+                </div>
+                <div class="modal-tech">
+                    <span class="modal-tech-tag" data-cat="lang">Python</span>
+                    <span class="modal-tech-tag" data-cat="ai">LangChain</span>
+                    <span class="modal-tech-tag" data-cat="data">ChromaDB</span>
+                    <span class="modal-tech-tag" data-cat="ai">GPT-4o</span>
+                    <span class="modal-tech-tag" data-cat="ai">RAG</span>
+                    <span class="modal-tech-tag" data-cat="infra">Azure</span>
+                    <span class="modal-tech-tag" data-cat="ai">NLP</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: EMG Prosthetic -->
+    <div id="modal2" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('modal2')">&times;</span>
+                <div class="modal-title">BioMEMs Prosthetic Hand</div>
+                <div class="modal-subtitle">EMG-Controlled Multi-DOF Prosthetic</div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-description">I've always been fascinated by brain-computer interfaces — it's what got me into biomedical engineering in the first place. This project was my first real step toward that goal. I built a myoelectric prosthetic hand that reads muscle signals from the forearm and translates them into finger movement.</div>
+                <div class="modal-description">The system uses MyoWare surface EMG sensors on the forearm flexor compartment. The raw signals go through real-time filtering (moving average, adaptive hysteresis thresholding) on an Arduino Uno, which maps the processed signals to servo motors controlling individual fingers. The hand itself is fully 3D-printed on my modded Ender 3, with a tendon routing system I iterated on through 10+ design cycles to get the articulation right.</div>
+                <div style="margin:30px 0;">
+                    <p style="color:#999;font-size:0.9rem;margin-bottom:12px;text-align:center;">Surface EMG Activation by Digit — Multi-Channel Forearm Electrode Array</p>
+                    <img src="../assets/images/emg-by-digit.png" alt="EMG by digit" style="width:100%;border-radius:10px;margin-bottom:25px;">
+                    <p style="color:#999;font-size:0.9rem;margin-bottom:12px;text-align:center;">EMG Envelope Comparison Across Digits</p>
+                    <img src="../assets/images/emg-envelope.png" alt="EMG envelope" style="width:100%;border-radius:10px;">
+                </div>
+                <div class="modal-details">
+                    <div class="modal-detail-section">
+                        <h4>What I Built</h4>
+                        <ul>
+                            <li>3-phase development pipeline: signal acquisition, processing, actuation</li>
+                            <li>Real-time DSP with moving average filtering and adaptive thresholding</li>
+                            <li>Achieved >85% signal-to-motion classification accuracy</li>
+                            <li>Modular 3D-printed hand in PLA/PETG/TPU with servo-driven tendon actuation</li>
+                            <li>Scalable embedded framework designed for expansion to 3+ finger control</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-tech">
+                    <span class="modal-tech-tag" data-cat="hw">Arduino</span>
+                    <span class="modal-tech-tag" data-cat="hw">Signal Processing</span>
+                    <span class="modal-tech-tag" data-cat="hw">MyoWare EMG</span>
+                    <span class="modal-tech-tag" data-cat="hw">MEMs Biosensors</span>
+                    <span class="modal-tech-tag" data-cat="eng">3D Printing</span>
+                    <span class="modal-tech-tag" data-cat="eng">System Design</span>
+                    <span class="modal-tech-tag" data-cat="hw">Servo Motors</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Microneedle -->
+    <div id="modal3" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('modal3')">&times;</span>
+                <iframe class="modal-video" src="https://www.youtube.com/embed/Rw4mbitg494?si=3QgCcs77x8iKC2s1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <div class="modal-title">Microneedle Insulin Delivery</div>
+                <div class="modal-subtitle">COMSOL Simulation & Prototype Fabrication</div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-description">I modeled microneedle-based insulin delivery in COMSOL Multiphysics, simulating how insulin diffuses through skin layers over time. The goal was to optimize needle geometry for a 256-needle array that delivers a uniform therapeutic dose.</div>
+                <div class="modal-description">COMSOL was a beast to learn from scratch. I rebuilt the model at least 10 times over multiple weeks — some of my most frustrating bugs were solved by toggling a single checkbox I didn't know existed. But the payoff was worth it: satisfying heat maps, validated concentration profiles, and a 3D-printed prototype tested in agarose tissue analogs.</div>
+                <div style="text-align:center;margin:30px 0;">
+                    <p style="color:#999;font-size:0.9rem;margin-bottom:12px;">Insulin Diffusion in Single Microneedle Over 150s</p>
+                    <img src="../assets/images/microneedle-chart.png" alt="Concentration Results" style="width:100%;max-width:800px;border-radius:10px;">
+                </div>
+                <div class="modal-description">The graph shows concentration at different time intervals as insulin moves vertically through the needle. The 256-needle array configuration ended up being the most efficient for uniform insulin transfer.</div>
+                <div class="modal-details">
+                    <div class="modal-detail-section">
+                        <h4>Key Outcomes</h4>
+                        <ul>
+                            <li>Designed 3 prototype arrays with boundary layer modeling</li>
+                            <li>Applied dermal and transdermal diffusion constraints</li>
+                            <li>>92% insulin uptake efficiency visualized via heat maps</li>
+                            <li>3D-printed MVP with biocompatible resins</li>
+                            <li>Validated dose uniformity in agarose diffusion tests</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-tech">
+                    <span class="modal-tech-tag" data-cat="eng">COMSOL</span>
+                    <span class="modal-tech-tag" data-cat="eng">CFD</span>
+                    <span class="modal-tech-tag" data-cat="bio">Diffusion Modeling</span>
+                    <span class="modal-tech-tag" data-cat="bio">Biocompatible Materials</span>
+                    <span class="modal-tech-tag" data-cat="bio">Pharmacokinetics</span>
+                    <span class="modal-tech-tag" data-cat="eng">3D Printing</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Stent -->
+    <div id="modal4" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('modal4')">&times;</span>
+                <div class="modal-title">Coronary Stent Design & FEA</div>
+                <div class="modal-subtitle">Cardiovascular Device Engineering</div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-description">Coronary stents are one of the medical devices that originally inspired me to pursue BME. My team designed and evaluated three stent geometries — diamond mesh, auxetic, and twisted-link — then ran non-linear FEA to simulate balloon angioplasty loading conditions.</div>
+                <div class="modal-description">We compared nitinol and Ti-6Al-4V for fatigue life and radial strength, achieving >2.0 safety factors and >20% peak stress reduction through geometry optimization. I also fabricated a prototype using resin stereolithography and mechanically tested it on an Instron.</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin:30px 0;">
+                    <div style="text-align:center;"><img src="../assets/images/stent-1.png" alt="Hexagonal Stent FEA" style="width:100%;border-radius:10px;margin-bottom:10px;"><p style="color:#999;font-size:0.85rem;">Hexagonal stent under simulated balloon angioplasty loads</p></div>
+                    <div style="text-align:center;"><img src="../assets/images/stent-2.png" alt="Diamond Stent FEA" style="width:100%;border-radius:10px;margin-bottom:10px;"><p style="color:#999;font-size:0.85rem;">Diamond mesh stent under applied loads</p></div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin:30px 0;">
+                    <div style="text-align:center;"><img src="../assets/images/stent-3.png" alt="Stress-Strain" style="width:100%;border-radius:10px;margin-bottom:10px;"><p style="color:#999;font-size:0.85rem;">Material stress-strain comparison</p></div>
+                    <div style="text-align:center;"><img src="../assets/images/stent-4.png" alt="Balloon Inflation" style="width:100%;border-radius:10px;margin-bottom:10px;"><p style="color:#999;font-size:0.85rem;">Balloon inflation simulation</p></div>
+                    <div style="text-align:center;"><img src="../assets/images/stent-5.png" alt="Meshing" style="width:100%;border-radius:10px;margin-bottom:10px;"><p style="color:#999;font-size:0.85rem;">Meshing — took multiple hours :0</p></div>
+                </div>
+                <div class="modal-tech">
+                    <span class="modal-tech-tag" data-cat="eng">SolidWorks</span>
+                    <span class="modal-tech-tag" data-cat="eng">ANSYS</span>
+                    <span class="modal-tech-tag" data-cat="eng">FEA</span>
+                    <span class="modal-tech-tag" data-cat="eng">Mechanical Testing</span>
+                    <span class="modal-tech-tag" data-cat="eng">Rapid Prototyping</span>
+                    <span class="modal-tech-tag" data-cat="bio">Ti-6Al-4V</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5: PFA Catheter -->
+    <div id="modal5" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('modal5')">&times;</span>
+                <img class="modal-image" src="../assets/images/pfa-catheter.jpg" alt="PFA Catheter Design">
+                <div class="modal-title">PFA Catheter Design & Research</div>
+                <div class="modal-subtitle">Next-Generation Cardiac Ablation</div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-description">This project was a deep dive into Pulsed Field Ablation technology for treating atrial fibrillation. I conducted extensive research into the current catheter market, interviewed cardiologists, R&D engineers, and regulatory experts, and used that insight to design a novel flower-configuration catheter with integrated contact-force sensing.</div>
+                <div class="modal-details">
+                    <div class="modal-detail-section">
+                        <h4>Research & Design</h4>
+                        <ul>
+                            <li>15+ expert interviews across the medical device industry</li>
+                            <li>Analyzed the PFA catheter competitive landscape</li>
+                            <li>Identified key unmet clinical needs</li>
+                            <li>Developed novel flower-configuration with contact-force sensors</li>
+                        </ul>
+                    </div>
+                    <div class="modal-detail-section">
+                        <h4>Clinical Advantages</h4>
+                        <ul>
+                            <li>Enhanced electrode-tissue contact</li>
+                            <li>Real-time force feedback during ablation</li>
+                            <li>Improved lesion quality and reduced procedure time</li>
+                            <li>Designed to minimize complication risk</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-tech">
+                    <span class="modal-tech-tag" data-cat="bio">Medical Device Design</span>
+                    <span class="modal-tech-tag" data-cat="bio">Electrophysiology</span>
+                    <span class="modal-tech-tag" data-cat="bio">Regulatory Affairs</span>
+                    <span class="modal-tech-tag" data-cat="data">Industry Research</span>
+                    <span class="modal-tech-tag" data-cat="hw">Contact Force Sensing</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 6: Finger Prosthesis -->
+    <div id="modal6" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal('modal6')">&times;</span>
+                <iframe class="modal-video" src="https://www.youtube.com/embed/XLHgE2Hd5W0?si=7LGw0VbidusVCfQn" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <div class="modal-title">Finger Prosthesis Assembly</div>
+                <div class="modal-subtitle">3D CAD Modeling Project</div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-description">This was one of my first full assemblies from scratch. I modeled every piece, added variable lengths and sizes, and put together the full assembly. It's rudimentary, but I'm fond of it — prosthetics are something I want to work on long-term, and this was where it started. I'd love to revisit this with significantly better CAD skills.</div>
+                <div class="modal-details">
+                    <div class="modal-detail-section">
+                        <h4>What I Did</h4>
+                        <ul>
+                            <li>Modeled all components from scratch in SolidWorks</li>
+                            <li>Variable sizing for different finger dimensions</li>
+                            <li>Created mechanical joints and connection points</li>
+                            <li>Assembly constraints and fit verification</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-tech">
+                    <span class="modal-tech-tag" data-cat="eng">SolidWorks</span>
+                    <span class="modal-tech-tag" data-cat="eng">3D CAD</span>
+                    <span class="modal-tech-tag" data-cat="bio">Prosthetic Design</span>
+                    <span class="modal-tech-tag" data-cat="eng">Mechanical Assembly</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
