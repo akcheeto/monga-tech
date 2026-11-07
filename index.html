@@ -1,102 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Akshit Monga</title>
+  <meta name="description" content="Biomedical engineer. I build hardware and software for medical devices, and I'm working toward brain–computer interfaces.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F181B">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#EEF2EE">
 
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://monga.tech/" />
-  <meta property="og:title" content="Akshit Monga" />
-  <meta property="og:description" content="my portfolio and website" />
-  <meta property="og:image" content="https://cdn.jsdelivr.net/gh/akcheeto/webgl-landing@main/preview2.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://monga.tech/">
+  <meta property="og:title" content="Akshit Monga">
+  <meta property="og:description" content="Biomedical engineer. I build hardware and software for medical devices, and I'm working toward brain–computer interfaces.">
+  <meta property="og:image" content="https://monga.tech/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Milky Way over Yosemite Valley">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@akcheeto">
+  <meta name="twitter:title" content="Akshit Monga">
+  <meta name="twitter:description" content="Biomedical engineer. I build hardware and software for medical devices, and I'm working toward brain–computer interfaces.">
+  <meta name="twitter:image" content="https://monga.tech/assets/og-image.jpg">
 
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:site" content="@akcheeto" />
-  <meta name="twitter:title" content="Akshit Monga" />
-  <meta name="twitter:description" content="my portfolio and website" />
-  <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/akcheeto/webgl-landing@main/preview2.png" />
-
-  <title>monga.tech</title>
-  <link rel="stylesheet" href="style.css">
   <link rel="icon" href="assets/favicon.png" type="image/png">
-  <link rel="shortcut icon" href="assets/favicon.png" type="image/png">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preload" href="assets/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jetbrains-mono-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
+  <div class="hero landing-hero">
+    <picture class="hero__photo">
+      <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" srcset="assets/hero/alps-portrait-800.jpg 800w" sizes="100vw" width="800" height="1600">
+      <source media="(prefers-color-scheme: light)" srcset="assets/hero/alps-1280.jpg 1280w, assets/hero/alps-2000.jpg 2000w" sizes="100vw" width="2000" height="1250">
+      <source media="(orientation: portrait) and (max-width: 900px)" srcset="assets/hero/yosemite-portrait-800.jpg 800w, assets/hero/yosemite-portrait-1200.jpg 1200w" sizes="100vw" width="1200" height="2400">
+      <img src="assets/hero/yosemite-1600.jpg" srcset="assets/hero/yosemite-1600.jpg 1600w, assets/hero/yosemite-2560.jpg 2560w" sizes="100vw" width="2560" height="1597" fetchpriority="high" alt="The Milky Way over Yosemite Valley, with El Capitan, Half Dome and Bridalveil Fall above the forest" data-alt-light="Storm clouds over limestone peaks, a sunlit alpine meadow and pine forest">
+    </picture>
 
-  <!-- Vertex Shader -->
-  <script type="x-shader/x-vertex" id="vertexshader">
-    attribute float size;
-    attribute vec3 customColor;
-    varying vec3 vColor;
-
-    void main() {
-      vColor = customColor;
-      vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
-      gl_PointSize = size * ( 300.0 / -mvPosition.z );
-      gl_Position = projectionMatrix * mvPosition;
-    }
-  </script>
-
-  <!-- Fragment Shader -->
-  <script type="x-shader/x-fragment" id="fragmentshader">
-    uniform vec3 color;
-    uniform sampler2D pointTexture;
-    varying vec3 vColor;
-
-    void main() {
-      gl_FragColor = vec4( color * vColor, 1.0 );
-      gl_FragColor = gl_FragColor * texture2D( pointTexture, gl_PointCoord );
-    }
-  </script>
-
-<!-- Container for Particles -->
-<div id="magic"></div>
-
-<!-- Mobile-only overlay (shown on ≤600px) -->
-<div
-  id="mobileOverlay"
-  class="mobile-overlay"
-  onclick="window.location.href='portfolio/'"
-  style="cursor: pointer;"
->
-  <em>CREATE<br>THE FUTURE</em>
-  <a href="portfolio/" class="portfolio-button" style="margin-top:20px;">
-    <div class="portfolio-content">
-      <img src="assets/images/logo.png" alt="AM Logo" class="logo" />
-      <h1 class="special">
-        AKSHIT MONGA<br>
-        <span class="minText">BIOMEDICAL ENGINEER</span>
-      </h1>
+    <div class="landing-clouds" aria-hidden="true">
+      <div class="text-cloud text-cloud--light text-cloud--name"></div>
+      <div class="text-cloud text-cloud--light text-cloud--nav"></div>
+      <div class="text-cloud text-cloud--body"></div>
     </div>
-  </a>
-</div>
 
+    <div class="landing container">
+      <header class="landing__top">
+        <h1 class="landing__name photo-text photo-text-dark"><span>Akshit</span> <span>Monga</span></h1>
+        <nav class="landing-nav photo-text photo-text-dark" aria-label="Main">
+          <ul>
+            <li class="desktop-only"><a class="nav-link" href="portfolio/">Portfolio</a></li>
+            <li><a class="nav-link" href="assets/docs/resume.pdf" target="_blank" rel="noopener">Resume</a></li>
+            <li class="desktop-only"><a class="nav-link" href="https://www.linkedin.com/in/ak-creates/" target="_blank" rel="noopener">LinkedIn</a></li>
+            <li class="desktop-only"><a class="nav-link" href="https://github.com/akcheeto" target="_blank" rel="noopener">GitHub</a></li>
+          </ul>
+        </nav>
+      </header>
 
-
-  <!-- Text Overlay -->
-  <div class="playground">
-    <div class="bottomPosition">
-  <a href="portfolio/" class="portfolio-button">
-    <div class="portfolio-content">
-      <img src="assets/images/logo.png" alt="AM Logo" class="logo" />
-      <h1 class="special">AKSHIT MONGA <br><span class="minText">BIOMEDICAL ENGINEER</span></h1>
-      <p class="ps-note">try holding left click</p>
+      <main class="landing__bottom photo-text">
+        <div class="landing__text">
+          <p class="landing__desc">Biomedical engineer. I build hardware and software for medical devices, and I'm working toward brain–computer interfaces.</p>
+          <div class="landing__actions">
+            <a class="btn-primary" href="portfolio/">See my work</a>
+            <a class="photo-link" href="assets/docs/resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+          </div>
+        </div>
+        <p class="landing__caption">
+          <span class="only-dark">Yosemite Valley from Tunnel View. Photo by ferrantraite</span>
+          <span class="only-light">Alpstein Mountains, Switzerland</span>
+        </p>
+      </main>
     </div>
-  </a>
-</div>
-</div>
 
-
-<script>
-  document.addEventListener("mousedown", () => {
-    const note = document.querySelector('.ps-note');
-    if (note) note.classList.add('hide');
-  });
-</script>
-
-<script src="script.js"></script>
+    <div class="grain" aria-hidden="true"></div>
+  </div>
 </body>
 </html>
