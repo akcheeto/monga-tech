@@ -22,6 +22,7 @@
   --modal-backdrop: rgba(0, 0, 0, .7);
   --nav-stuck-bg: rgba(15, 24, 27, .95);
   --hover-shadow: rgba(0, 0, 0, .4);
+  --soft-shadow: rgba(0, 0, 0, .25);
   --hover-border: rgba(255, 255, 255, .24);
 }
 
@@ -49,6 +50,7 @@
     --modal-backdrop: rgba(15, 26, 25, .55);
     --nav-stuck-bg: rgba(238, 242, 238, .95);
     --hover-shadow: rgba(19, 32, 31, .18);
+    --soft-shadow: rgba(19, 32, 31, .10);
     --hover-border: rgba(19, 32, 31, .32);
   }
 }
@@ -759,7 +761,51 @@
 /* Scroll lock while a modal is open */
 html.modal-open { overflow: hidden; }
 
+/* ---------- Motion ---------- */
+/* Hidden until the scroll reveal fires; the flag is only set when motion is allowed and JS runs */
+.motion .section-title:not(.is-in),
+.motion .exp-card:not(.is-in),
+.motion .project-card:not(.is-in),
+.motion .skill-card:not(.is-in),
+.motion .contact__body:not(.is-in) { opacity: 0; }
+
+@media (hover: hover) {
+  .project-card:hover {
+    border-color: var(--hover-border);
+  }
+
+  .project-card:hover .project-card__open { color: var(--heading); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .exp-card { transition: transform 200ms var(--ease-out-cubic), box-shadow 200ms var(--ease-out-cubic); }
+
+  .exp-card:hover {
+    transform: translateX(5px);
+    box-shadow: 0 8px 24px var(--soft-shadow);
+  }
+
+  .project-card {
+    transition: transform 200ms var(--ease-out-cubic), box-shadow 200ms var(--ease-out-cubic), border-color 200ms, background-color 200ms;
+  }
+
+  .project-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 12px 24px var(--hover-shadow);
+  }
+
+  .project-card:active { transform: scale(1); }
+
+  .chip { transition: transform 150ms var(--ease-out-cubic), background-color 150ms; }
+  .chip:hover { transform: scale(1.05); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .exp-card:hover { border-color: var(--hover-border); }
+}
+
 /* ---------- Print ---------- */
 @media print {
   .hero__fade, .grain, .site-nav__toggle, .modal { display: none; }
+  .motion .section-title, .motion .exp-card, .motion .project-card, .motion .skill-card, .motion .contact__body { opacity: 1 !important; }
 }

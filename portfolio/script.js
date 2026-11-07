@@ -3,12 +3,77 @@
 (function () {
   'use strict';
 
+  var motion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  var EASE_OUT_CUBIC = 'cubic-bezier(.215, .61, .355, 1)';
+  var EASE_OUT_QUAD = 'cubic-bezier(.25, .46, .45, .94)';
+  var EASE_IN_CUBIC = 'cubic-bezier(.55, .055, .675, .19)';
+
+  /* ---------- Scroll reveals: once per element ---------- */
+  function animateIn(el, from, duration, easing, delay) {
+    el.animate([from, { opacity: 1, transform: 'none' }], {
+      duration: duration,
+      easing: easing,
+      delay: delay || 0,
+      fill: 'backwards'
+    });
+  }
+
+  function stagger(items, from, duration, easing, start, step) {
+    items.forEach(function (item, index) {
+      animateIn(item, from, duration, easing, start + index * step);
+    });
+  }
+
+  var reveals = {
+    'section-title': function (el) {
+      animateIn(el, { opacity: 0, transform: 'translateY(12px)' }, 350, EASE_OUT_CUBIC);
+    },
+    'contact__body': function (el) {
+      animateIn(el, { opacity: 0, transform: 'translateY(12px)' }, 350, EASE_OUT_CUBIC);
+    },
+    'exp-card': function (el) {
+      animateIn(el, { opacity: 0, transform: 'translateX(-20px)' }, 400, EASE_OUT_CUBIC);
+      stagger(el.querySelectorAll('.exp-card__bullets li'), { opacity: 0, transform: 'translateX(-10px)' }, 300, EASE_OUT_QUAD, 120, 30);
+    },
+    'project-card': function (el) {
+      animateIn(el, { opacity: 0, transform: 'translateY(20px) scale(.98)' }, 350, EASE_OUT_CUBIC);
+      stagger(el.querySelectorAll('.tag'), { opacity: 0, transform: 'scale(.85)' }, 250, EASE_OUT_CUBIC, 200, 30);
+    },
+    'skill-card': function (el) {
+      animateIn(el, { opacity: 0, transform: 'translateY(15px)' }, 350, EASE_OUT_CUBIC);
+      stagger(el.querySelectorAll('.chip'), { opacity: 0, transform: 'scale(.92)' }, 250, EASE_OUT_CUBIC, 150, 20);
+    }
+  };
+
+  if (motion) {
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        revealObserver.unobserve(el);
+        el.classList.add('is-in');
+        reveals[el.dataset.reveal](el);
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+    Object.keys(reveals).forEach(function (name) {
+      document.querySelectorAll('.' + name).forEach(function (el) {
+        el.dataset.reveal = name;
+        revealObserver.observe(el);
+      });
+    });
+  }
+
   /* ---------- Sticky nav ---------- */
   var hero = document.querySelector('.portfolio-hero');
   var nav = document.getElementById('siteNav');
 
   new IntersectionObserver(function (entries) {
-    nav.classList.toggle('is-stuck', !entries[0].isIntersecting);
+    var stuck = !entries[0].isIntersecting;
+    nav.classList.toggle('is-stuck', stuck);
+    if (stuck && motion) {
+      nav.animate([{ transform: 'translateY(-100%)' }, { transform: 'none' }], { duration: 200, easing: EASE_OUT_CUBIC });
+    }
   }).observe(hero);
 
   /* ---------- Phone menu ---------- */
@@ -66,6 +131,7 @@
   /* ---------- Project modals ---------- */
   var openDialog = null;
   var openerButton = null;
+  var closing = false;
 
   function lockScroll() {
     var scrollbar = window.innerWidth - document.documentElement.clientWidth;
@@ -86,15 +152,38 @@
     lockScroll();
     dialog.showModal();
     dialog.scrollTop = 0;
+    if (motion) {
+      var panel = dialog.querySelector('.modal__panel');
+      dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: EASE_OUT_QUAD });
+      animateIn(panel, { opacity: 0, transform: 'translateY(15px) scale(.95)' }, 250, EASE_OUT_CUBIC, 30);
+    }
   }
 
   function closeModal() {
-    if (!openDialog) return;
-    openDialog.close();
+    if (!openDialog || closing) return;
+    var dialog = openDialog;
+    if (!motion) {
+      dialog.close();
+      return;
+    }
+    closing = true;
+    var panel = dialog.querySelector('.modal__panel');
+    var exits = [
+      dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: EASE_IN_CUBIC, fill: 'forwards' }),
+      panel.animate([
+        { opacity: 1, transform: 'none' },
+        { opacity: 0, transform: 'translateY(15px) scale(.95)' }
+      ], { duration: 180, easing: EASE_IN_CUBIC, fill: 'forwards' })
+    ];
+    Promise.all(exits.map(function (exit) { return exit.finished; })).then(function () {
+      dialog.close();
+      exits.forEach(function (exit) { exit.cancel(); });
+    });
   }
 
   // Runs for every way a dialog can close, including the browser's own Esc handling.
   function onDialogClosed() {
+    closing = false;
     stopVideos();
     unlockScroll();
     openDialog = null;
@@ -151,16 +240,41 @@
   var resumeToggle = document.getElementById('resumeToggle');
   var resumeViewer = document.getElementById('resumeViewer');
 
+  var resumeAnimation = null;
+
   resumeToggle.addEventListener('click', function () {
     var open = resumeToggle.getAttribute('aria-expanded') === 'true';
+    if (resumeAnimation) resumeAnimation.cancel();
+
     if (open) {
-      resumeViewer.hidden = true;
+      if (motion) {
+        resumeAnimation = resumeViewer.animate(
+          [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-10px)' }],
+          { duration: 250, easing: EASE_IN_CUBIC, fill: 'forwards' }
+        );
+        var closingAnimation = resumeAnimation;
+        closingAnimation.onfinish = function () {
+          resumeViewer.hidden = true;
+          closingAnimation.cancel();
+        };
+      } else {
+        resumeViewer.hidden = true;
+      }
     } else {
       var frame = resumeViewer.querySelector('iframe');
-      if (!frame.src) frame.src = frame.dataset.src;
+      if (!frame.getAttribute('src')) frame.src = frame.dataset.src;
       resumeViewer.hidden = false;
-      resumeViewer.scrollIntoView({ block: 'center' });
+      if (motion) {
+        resumeAnimation = resumeViewer.animate(
+          [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 300, easing: EASE_OUT_CUBIC }
+        );
+      }
+      setTimeout(function () {
+        resumeViewer.scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'center' });
+      }, motion ? 200 : 0);
     }
+
     resumeToggle.setAttribute('aria-expanded', String(!open));
     resumeToggle.textContent = open ? 'Resume (PDF)' : 'Hide resume';
   });

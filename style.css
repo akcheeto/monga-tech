@@ -392,3 +392,75 @@ a { color: var(--link); }
   .text-cloud--nav { display: none; }
   .text-cloud--body { left: -40px; bottom: -40px; width: 470px; height: 380px; }
 }
+
+/* ---------- Motion ---------- */
+.hero__stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 45%;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 0 4px rgba(255, 255, 255, .7);
+  opacity: 0;
+  animation: twinkle var(--twinkle, 5s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0; }
+  50% { opacity: .9; }
+}
+
+@media (prefers-color-scheme: light) {
+  .hero__stars { display: none; }
+}
+
+@keyframes nav-slide { from { transform: translateY(-80px); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes link-in { from { opacity: 0; transform: translateY(-12px); } }
+@keyframes rise-15 { from { opacity: 0; transform: translateY(15px); } }
+@keyframes rise-10 { from { opacity: 0; transform: translateY(10px); } }
+@keyframes button-in { from { opacity: 0; transform: translateY(15px) scale(.97); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  .landing-nav,
+  .site-nav { animation: nav-slide 350ms var(--ease-out-cubic) backwards; }
+
+  .site-nav__home img { animation: fade-in 300ms var(--ease-out-quad) 100ms backwards; }
+
+  .landing-nav li,
+  .site-nav__links li { animation: link-in 300ms var(--ease-out-quad) backwards; }
+
+  .landing-nav li:nth-child(1), .site-nav__links li:nth-child(1) { animation-delay: 150ms; }
+  .landing-nav li:nth-child(2), .site-nav__links li:nth-child(2) { animation-delay: 200ms; }
+  .landing-nav li:nth-child(3), .site-nav__links li:nth-child(3) { animation-delay: 250ms; }
+  .landing-nav li:nth-child(4), .site-nav__links li:nth-child(4) { animation-delay: 300ms; }
+
+  .landing__name,
+  .portfolio-intro h1 { animation: rise-15 450ms var(--ease-out-cubic) 200ms backwards; }
+
+  .landing__desc,
+  .portfolio-intro__text { animation: rise-10 400ms var(--ease-out-cubic) 300ms backwards; }
+
+  .landing__actions > *,
+  .portfolio-intro__actions > * { animation: button-in 350ms var(--ease-out-cubic) 500ms backwards; }
+}
+
+/* Reduced motion: no transforms, staggers or twinkle; hover changes color only */
+@media (prefers-reduced-motion: reduce) {
+  .hero__stars { display: none; }
+  .nav-link::after { display: none; }
+  .btn-primary { transition: none; }
+}
+
+@media (prefers-reduced-motion: reduce) and (hover: hover) {
+  .landing-nav .nav-link:hover { color: var(--photo-top-underline); }
+}
