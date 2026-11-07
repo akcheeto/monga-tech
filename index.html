@@ -23,7 +23,7 @@
   <meta name="twitter:description" content="Biomedical engineer. I build hardware and software for medical devices, and I'm working toward brain–computer interfaces.">
   <meta name="twitter:image" content="https://monga.tech/assets/og-image.jpg">
 
-  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="icon" href="assets/favicon-64.png" type="image/png">
   <link rel="preload" href="assets/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jetbrains-mono-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -32,9 +32,13 @@
 <body>
   <div class="hero landing-hero">
     <picture class="hero__photo">
+      <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" type="image/avif" srcset="assets/hero/alps-portrait-800.avif 800w" sizes="100vw" width="800" height="1600">
       <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" srcset="assets/hero/alps-portrait-800.jpg 800w" sizes="100vw" width="800" height="1600">
+      <source media="(prefers-color-scheme: light)" type="image/avif" srcset="assets/hero/alps-1280.avif 1280w, assets/hero/alps-2000.avif 2000w" sizes="100vw" width="2000" height="1250">
       <source media="(prefers-color-scheme: light)" srcset="assets/hero/alps-1280.jpg 1280w, assets/hero/alps-2000.jpg 2000w" sizes="100vw" width="2000" height="1250">
+      <source media="(orientation: portrait) and (max-width: 900px)" type="image/avif" srcset="assets/hero/yosemite-portrait-800.avif 800w, assets/hero/yosemite-portrait-1200.avif 1200w" sizes="100vw" width="1200" height="2400">
       <source media="(orientation: portrait) and (max-width: 900px)" srcset="assets/hero/yosemite-portrait-800.jpg 800w, assets/hero/yosemite-portrait-1200.jpg 1200w" sizes="100vw" width="1200" height="2400">
+      <source type="image/avif" srcset="assets/hero/yosemite-1600.avif 1600w, assets/hero/yosemite-2560.avif 2560w" sizes="100vw" width="2560" height="1597">
       <img src="assets/hero/yosemite-1600.jpg" srcset="assets/hero/yosemite-1600.jpg 1600w, assets/hero/yosemite-2560.jpg 2560w" sizes="100vw" width="2560" height="1597" fetchpriority="high" alt="The Milky Way over Yosemite Valley, with El Capitan, Half Dome and Bridalveil Fall above the forest" data-alt-light="Storm clouds over limestone peaks, a sunlit alpine meadow and pine forest">
     </picture>
 
