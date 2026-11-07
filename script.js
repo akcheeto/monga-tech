@@ -1,27 +1,48 @@
-// Site behavior: hero photo, stars and the landing-to-portfolio collapse. Section behavior follows.
+// Site behavior: theme, theme toggle, hero photo, stars and the landing-to-portfolio collapse.
+// Section behavior follows in the second block.
 (function () {
   'use strict';
 
-  var lightScheme = window.matchMedia('(prefers-color-scheme: light)');
-
-  // <picture> swaps the photo per color scheme but has a single alt, so keep it in step.
+  var root = document.documentElement;
+  var systemLight = window.matchMedia('(prefers-color-scheme: light)');
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var photo = document.querySelector('.hero__photo img');
-  if (photo) {
-    var altDark = photo.alt;
-    var syncAlt = function () {
-      photo.alt = lightScheme.matches ? photo.dataset.altLight : altDark;
-    };
+
+  /* ---------- Theme ----------
+     The inline script in <head> picks the first theme. A choice made with the toggle is saved;
+     until then the page follows the device setting, live. */
+  function currentTheme() { return root.dataset.theme === 'light' ? 'light' : 'dark'; }
+
+  function savedTheme() {
+    try {
+      var theme = localStorage.getItem('theme');
+      return theme === 'light' || theme === 'dark' ? theme : null;
+    } catch (e) { return null; }
+  }
+
+  function applyTheme(theme) {
+    root.dataset.theme = theme;
+    window.themeMedia(document);
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+      meta.content = theme === 'light' ? '#EEF2EE' : '#0F181B';
+    });
     syncAlt();
-    lightScheme.addEventListener('change', syncAlt);
+    buildStars();
+    syncToggle();
+  }
+
+  // <picture> swaps the photo per theme but has a single alt, so keep it in step.
+  var altDark = photo ? photo.alt : '';
+  function syncAlt() {
+    if (photo) photo.alt = currentTheme() === 'light' ? photo.dataset.altLight : altDark;
   }
 
   // The old floating particles, repurposed: stars that twinkle in the sky, dark mode only.
   // CSS hides the layer in light mode and for reduced motion, so only build it when it shows.
   var sky = document.querySelector('.hero__stars');
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function buildStars() {
-    if (!sky || sky.childElementCount || lightScheme.matches || reducedMotion.matches) return;
+    if (!sky || sky.childElementCount || currentTheme() === 'light' || reducedMotion.matches) return;
     var stars = document.createDocumentFragment();
     for (var i = 0; i < 40; i++) {
       var star = document.createElement('span');
@@ -38,8 +59,125 @@
     sky.appendChild(stars);
   }
 
-  buildStars();
-  lightScheme.addEventListener('change', buildStars);
+  /* ---------- Theme toggle: a Liquid Glass switch. Tap it, press Space, or drag the knob. ---------- */
+  var toggle = document.getElementById('themeToggle');
+  var KNOB_TRAVEL = 30; // px, matches the CSS
+
+  function syncToggle() {
+    if (!toggle) return;
+    toggle.setAttribute('aria-checked', String(currentTheme() === 'dark'));
+    delete toggle.dataset.target;
+  }
+
+  // Start loading the other theme's photo when the visitor reaches for the toggle, so the swap
+  // doesn't flash. A detached copy of the <picture> picks the right size for this screen.
+  var warmedFor = null;
+  var warmedCopy = null;
+  function warmOtherPhoto() {
+    var other = currentTheme() === 'light' ? 'dark' : 'light';
+    if (!photo || warmedFor === other) return;
+    warmedFor = other;
+    warmedCopy = photo.parentNode.cloneNode(true);
+    warmedCopy.querySelectorAll('source[data-theme]').forEach(function (source) {
+      source.media = source.dataset.theme === other ? (source.dataset.media || 'all') : 'not all';
+    });
+    warmedCopy.querySelector('img').removeAttribute('fetchpriority');
+  }
+
+  // Resolves once the hero has loaded its new photo, or after 700ms at most.
+  function photoSettled() {
+    return new Promise(function (resolve) {
+      if (!photo) { resolve(); return; }
+      var timer = setTimeout(done, 700);
+      function done() {
+        clearTimeout(timer);
+        photo.removeEventListener('load', done);
+        photo.removeEventListener('error', done);
+        resolve();
+      }
+      photo.addEventListener('load', done);
+      photo.addEventListener('error', done);
+    });
+  }
+
+  function chooseTheme(theme) {
+    try { localStorage.setItem('theme', theme); } catch (e) {}
+    toggle.dataset.target = theme; // the knob slides right away
+    toggle.setAttribute('aria-checked', String(theme === 'dark'));
+    if (!document.startViewTransition || reducedMotion.matches) {
+      applyTheme(theme);
+      return;
+    }
+    // Let the knob land, then cross-fade the whole page into the other theme.
+    setTimeout(function () {
+      document.startViewTransition(function () {
+        var settled = photoSettled();
+        applyTheme(theme);
+        return settled;
+      });
+    }, 260);
+  }
+
+  if (toggle) {
+    var drag = null;
+    var ignoreClick = false;
+
+    toggle.addEventListener('pointerenter', warmOtherPhoto);
+    toggle.addEventListener('focus', warmOtherPhoto);
+
+    toggle.addEventListener('pointerdown', function (event) {
+      if (event.button !== 0) return;
+      warmOtherPhoto();
+      drag = {
+        id: event.pointerId,
+        startX: event.clientX,
+        from: toggle.getAttribute('aria-checked') === 'true' ? KNOB_TRAVEL : 0,
+        x: null
+      };
+      toggle.classList.add('is-pressed'); // the knob turns into a clear lens
+      toggle.setPointerCapture(event.pointerId);
+    });
+
+    toggle.addEventListener('pointermove', function (event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      var dx = event.clientX - drag.startX;
+      if (drag.x === null && Math.abs(dx) < 4) return;
+      drag.x = Math.max(0, Math.min(KNOB_TRAVEL, drag.from + dx));
+      toggle.classList.add('is-dragging');
+      toggle.style.setProperty('--drag-x', drag.x + 'px');
+    });
+
+    var release = function (event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      var x = drag.x;
+      drag = null;
+      toggle.classList.remove('is-pressed', 'is-dragging');
+      toggle.style.removeProperty('--drag-x');
+      if (x === null) return; // a tap: the click handler toggles
+      // A drag: the side the knob was let go on wins, and the click that follows is ignored.
+      ignoreClick = true;
+      setTimeout(function () { ignoreClick = false; }, 0);
+      var theme = x > KNOB_TRAVEL / 2 ? 'dark' : 'light';
+      if (theme !== currentTheme()) chooseTheme(theme);
+    };
+    toggle.addEventListener('pointerup', release);
+    toggle.addEventListener('pointercancel', release);
+
+    toggle.addEventListener('click', function () {
+      if (ignoreClick) return;
+      chooseTheme(toggle.getAttribute('aria-checked') === 'true' ? 'light' : 'dark');
+    });
+  }
+
+  // Decorative grain loads once everything that matters has.
+  var showGrain = function () { root.classList.add('grain-ready'); };
+  if (document.readyState === 'complete') showGrain();
+  else window.addEventListener('load', function () { setTimeout(showGrain, 0); });
+
+  applyTheme(currentTheme());
+  systemLight.addEventListener('change', function () {
+    if (!savedTheme()) applyTheme(systemLight.matches ? 'light' : 'dark');
+  });
 
   /* ---------- Landing collapse ---------- */
   // The hero is sticky inside .hero-scroller. While the page scrolls from 0 to `span`, the hero

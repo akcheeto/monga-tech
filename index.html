@@ -26,7 +26,22 @@
   <link rel="icon" href="assets/favicon-64.png" type="image/png">
   <link rel="preload" href="assets/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jetbrains-mono-700.woff2" as="font" type="font/woff2" crossorigin>
-  <script>if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('motion');</script>
+  <script>
+    // Before first paint: the saved theme, or the device setting until the toggle is used.
+    (function () {
+      var root = document.documentElement, saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      root.dataset.theme = saved === 'light' || saved === 'dark' ? saved
+        : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) root.classList.add('motion');
+      // <source media> can't see data-theme, so theme-specific sources get their media rewritten.
+      window.themeMedia = function (scope) {
+        scope.querySelectorAll('source[data-theme]').forEach(function (source) {
+          source.media = source.dataset.theme === root.dataset.theme ? (source.dataset.media || 'all') : 'not all';
+        });
+      };
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -35,15 +50,16 @@
     <div class="svh-probe" aria-hidden="true"></div>
     <header class="hero combo-hero">
       <picture class="hero__photo">
-        <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" type="image/avif" srcset="assets/hero/alps-portrait-800.avif 800w" sizes="100vw" width="800" height="1600">
-        <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" srcset="assets/hero/alps-portrait-800.jpg 800w" sizes="100vw" width="800" height="1600">
-        <source media="(prefers-color-scheme: light)" type="image/avif" srcset="assets/hero/alps-1280.avif 1280w, assets/hero/alps-2000.avif 2000w" sizes="100vw" width="2000" height="1250">
-        <source media="(prefers-color-scheme: light)" srcset="assets/hero/alps-1280.jpg 1280w, assets/hero/alps-2000.jpg 2000w" sizes="100vw" width="2000" height="1250">
+        <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" data-theme="light" data-media="(orientation: portrait) and (max-width: 900px)" type="image/avif" srcset="assets/hero/alps-portrait-800.avif 800w" sizes="100vw" width="800" height="1600">
+        <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" data-theme="light" data-media="(orientation: portrait) and (max-width: 900px)" srcset="assets/hero/alps-portrait-800.jpg 800w" sizes="100vw" width="800" height="1600">
+        <source media="(prefers-color-scheme: light)" data-theme="light" type="image/avif" srcset="assets/hero/alps-1280.avif 1280w, assets/hero/alps-2000.avif 2000w" sizes="100vw" width="2000" height="1250">
+        <source media="(prefers-color-scheme: light)" data-theme="light" srcset="assets/hero/alps-1280.jpg 1280w, assets/hero/alps-2000.jpg 2000w" sizes="100vw" width="2000" height="1250">
         <source media="(orientation: portrait) and (max-width: 900px)" type="image/avif" srcset="assets/hero/yosemite-portrait-800.avif 800w, assets/hero/yosemite-portrait-1200.avif 1200w" sizes="100vw" width="1200" height="2400">
         <source media="(orientation: portrait) and (max-width: 900px)" srcset="assets/hero/yosemite-portrait-800.jpg 800w, assets/hero/yosemite-portrait-1200.jpg 1200w" sizes="100vw" width="1200" height="2400">
         <source type="image/avif" srcset="assets/hero/yosemite-1600.avif 1600w, assets/hero/yosemite-2560.avif 2560w" sizes="100vw" width="2560" height="1597">
         <img src="assets/hero/yosemite-1600.jpg" srcset="assets/hero/yosemite-1600.jpg 1600w, assets/hero/yosemite-2560.jpg 2560w" sizes="100vw" width="2560" height="1597" fetchpriority="high" alt="The Milky Way over Yosemite Valley, with El Capitan, Half Dome and Bridalveil Fall above the forest" data-alt-light="Storm clouds over limestone peaks, a sunlit alpine meadow and pine forest">
       </picture>
+      <script>themeMedia(document.currentScript.previousElementSibling);</script>
 
       <div class="hero__stars" aria-hidden="true"></div>
 
@@ -133,7 +149,7 @@
         <article class="exp-card">
           <div class="exp-card__logo">
             <picture>
-              <source media="(prefers-color-scheme: light)" srcset="assets/logos/pi-mark-black.png">
+              <source media="(prefers-color-scheme: light)" data-theme="light" srcset="assets/logos/pi-mark-black.png">
               <img src="assets/logos/pi-mark-white.png" width="134" height="128" loading="lazy" alt="Physical Intelligence logo">
             </picture>
           </div>
@@ -430,6 +446,17 @@
       <a href="https://github.com/akcheeto/monga-tech" target="_blank" rel="noopener">Site source on GitHub</a>
     </div>
   </footer>
+
+  <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="true" aria-label="Dark mode">
+    <span class="theme-toggle__track" aria-hidden="true">
+      <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      <span class="theme-toggle__knob">
+        <svg class="theme-toggle__glyph theme-toggle__glyph--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="theme-toggle__glyph theme-toggle__glyph--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+      </span>
+    </span>
+  </button>
 
   <!-- Project modals: text carried over from the previous site -->
   <dialog class="modal" id="modal-dfx" aria-labelledby="modal-dfx-title">

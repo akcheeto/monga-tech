@@ -9,7 +9,7 @@
 
 /* ---------- Tokens (dark is the default) ---------- */
 :root {
-  color-scheme: dark light;
+  color-scheme: dark;
 
   --bg: #0F181B;
   --text: #D5DEE1;
@@ -33,28 +33,29 @@
   --photo-top-focus: #9FD0E8;
 
   --gutter: clamp(20px, 4vw, 48px);
+  /* Room the floating theme toggle needs at the bottom-right; 0 once the content column clears it */
+  --toggle-clear: max(0px, calc(112px - (100vw - min(100vw, 1400px)) / 2 - var(--gutter)));
   --ease-out-cubic: cubic-bezier(.215, .61, .355, 1);
   --ease-out-quad: cubic-bezier(.25, .46, .45, .94);
   --ease-in-cubic: cubic-bezier(.55, .055, .675, .19);
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #EEF2EE;
-    --text: #1E2B2A;
-    --heading: #0F1A19;
-    --secondary: #4E5E5B;
-    --link: #1F5F78;
-    --link-hover: #123E50;
-    --surface: rgba(19, 32, 31, .04);
-    --border: rgba(19, 32, 31, .12);
-    --focus: #1F5F78;
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #EEF2EE;
+  --text: #1E2B2A;
+  --heading: #0F1A19;
+  --secondary: #4E5E5B;
+  --link: #1F5F78;
+  --link-hover: #123E50;
+  --surface: rgba(19, 32, 31, .04);
+  --border: rgba(19, 32, 31, .12);
+  --focus: #1F5F78;
 
-    --photo-top: #13201F;
-    --photo-top-heading: #13201F;
-    --photo-top-underline: #1F5F78;
-    --photo-top-focus: #1F5F78;
-  }
+  --photo-top: #13201F;
+  --photo-top-heading: #13201F;
+  --photo-top-underline: #1F5F78;
+  --photo-top-focus: #1F5F78;
 }
 
 /* ---------- Base ---------- */
@@ -104,8 +105,8 @@ a { color: var(--link); }
 }
 
 /* Copy that differs per color scheme */
-@media (prefers-color-scheme: light) { .only-dark { display: none; } }
-@media (prefers-color-scheme: dark) { .only-light { display: none; } }
+[data-theme="light"] .only-dark { display: none; }
+:root:not([data-theme="light"]) .only-light { display: none; }
 
 .container {
   width: 100%;
@@ -145,6 +146,10 @@ a { color: var(--link); }
   opacity: .24; /* layered over the whole hero, text included */
 }
 
+/* The grain is decoration: hold it back until the page has loaded so it doesn't compete with the
+   hero photo. script.js adds .grain-ready after the load event. */
+:root:not(.grain-ready) .grain { background-image: none; }
+
 .text-cloud {
   position: absolute;
   background: radial-gradient(closest-side, rgba(0, 0, 0, 1), transparent);
@@ -155,12 +160,12 @@ a { color: var(--link); }
 
 .text-cloud--light { background: radial-gradient(closest-side, rgba(255, 255, 255, 1), transparent); }
 
-@media (prefers-color-scheme: light) {
-  .photo-text { text-shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 4px 21px rgba(0, 0, 0, .49); }
-  .photo-text-dark { text-shadow: 0 1px 2px rgba(255, 255, 255, .41), 0 4px 21px rgba(255, 255, 255, .45); }
-  .grain { opacity: 0; background-image: none; } /* skip the download in light mode */
-  .text-cloud { opacity: .48; } /* white behind the dark name and nav, dark behind the bottom text */
-}
+[data-theme="light"] .photo-text { text-shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 4px 21px rgba(0, 0, 0, .49); }
+[data-theme="light"] .photo-text-dark { text-shadow: 0 1px 2px rgba(255, 255, 255, .41), 0 4px 21px rgba(255, 255, 255, .45); }
+[data-theme="light"] .grain { opacity: 0; background-image: none; }
+/* skip the download in light mode */
+[data-theme="light"] .text-cloud { opacity: .48; }
+/* white behind the dark name and nav, dark behind the bottom text */
 
 /* Buttons never get a text-shadow */
 .btn-primary {
@@ -323,6 +328,7 @@ a { color: var(--link); }
 .landing__caption {
   flex: none;
   margin-left: auto;
+  margin-right: var(--toggle-clear);
   color: var(--photo-caption);
   font-size: 12px;
   line-height: 1.4;
@@ -432,9 +438,7 @@ a { color: var(--link); }
   .combo-hero { --pos-a: 50%; }
 }
 
-@media (prefers-color-scheme: light) {
-  .combo-hero { --pos-a: 50%; --pos-b: 45%; }
-}
+[data-theme="light"] .combo-hero { --pos-a: 50%; --pos-b: 45%; }
 
 .combo-hero .hero__photo img {
   object-position: center calc(var(--pos-a) + (var(--pos-b) - var(--pos-a)) * var(--p));
@@ -465,6 +469,172 @@ a { color: var(--link); }
   .hero-layer--landing { transform: translateY(calc(var(--p) * -32px)); }
 }
 
+/* ---------- Theme toggle: iOS Liquid Glass switch ----------
+   --on is 1 for dark (knob right, moon) and 0 for light (knob left, sun). It follows data-theme,
+   and data-target moves the knob first while the page cross-fades. */
+.theme-toggle {
+  --on: 1;
+  --travel: 30px;
+  --tint: rgba(159, 208, 232, .2);
+  --edge: rgba(255, 255, 255, .5);
+  --rim: rgba(255, 255, 255, .22);
+  --drop: rgba(0, 0, 0, .38);
+  --icon: rgba(255, 255, 255, .88);
+  position: fixed;
+  right: calc(20px + env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 200;
+  width: 72px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y; /* horizontal drags move the knob, vertical ones still scroll */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+[data-theme="light"] .theme-toggle {
+  --on: 0;
+  --tint: rgba(255, 255, 255, .5);
+  --edge: rgba(255, 255, 255, .95);
+  --rim: rgba(19, 32, 31, .16);
+  --drop: rgba(19, 32, 31, .22);
+  --icon: rgba(15, 26, 25, .78);
+}
+
+.theme-toggle[data-target="dark"] { --on: 1; }
+.theme-toggle[data-target="light"] { --on: 0; }
+
+.theme-toggle::before { /* 46px tap target around the 34px pill */
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+/* The glass: frosted backdrop, bright upper rim, soft lower rim and a floating shadow */
+.theme-toggle__track {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit; /* no overflow clip: the pressed lens swells past the track */
+  background: var(--tint);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  box-shadow:
+    inset 0 1px 1px var(--edge),
+    inset 0 -1px 1.5px rgba(255, 255, 255, .18),
+    inset 0 0 0 1px var(--rim),
+    0 8px 24px var(--drop),
+    0 1px 3px var(--drop);
+  transition: background-color 300ms;
+}
+
+/* Specular sheen across the top half */
+.theme-toggle__track::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 8px;
+  right: 8px;
+  height: 45%;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.theme-toggle__icon {
+  position: absolute;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  margin-top: -7.5px;
+  color: var(--icon);
+  transition: opacity 250ms;
+}
+
+/* The track shows the theme you'd switch to; the knob shows the current one */
+.theme-toggle__icon--sun { left: 10px; opacity: var(--on); }
+.theme-toggle__icon--moon { right: 10px; opacity: calc(1 - var(--on)); }
+
+.theme-toggle__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 36px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .94);
+  color: #0F181B;
+  box-shadow:
+    0 2px 7px rgba(0, 0, 0, .28),
+    0 0 0 .5px rgba(0, 0, 0, .06),
+    inset 0 1px 0 #FFFFFF,
+    inset 0 -1px 2px rgba(0, 0, 0, .1);
+  transform: translateX(calc(var(--on) * var(--travel)));
+  transition:
+    transform 420ms cubic-bezier(.3, 1.45, .5, 1),
+    scale 260ms cubic-bezier(.3, 1.45, .5, 1),
+    background-color 200ms,
+    box-shadow 200ms;
+}
+
+.theme-toggle__glyph {
+  grid-area: 1 / 1;
+  width: 15px;
+  height: 15px;
+  transition: opacity 200ms;
+}
+
+.theme-toggle__glyph--moon { opacity: var(--on); }
+.theme-toggle__glyph--sun { opacity: calc(1 - var(--on)); }
+
+/* Pressed: the knob swells into a clear lens over the track, like iOS 26 */
+.theme-toggle.is-pressed .theme-toggle__knob {
+  scale: 1.32 1.4;
+  background: rgba(255, 255, 255, .16);
+  -webkit-backdrop-filter: blur(1.5px) saturate(170%) brightness(1.15);
+  backdrop-filter: blur(1.5px) saturate(170%) brightness(1.15);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .75),
+    inset 0 2px 5px rgba(255, 255, 255, .55),
+    inset 0 -4px 8px rgba(0, 0, 0, .16),
+    0 10px 22px rgba(0, 0, 0, .3);
+}
+
+.theme-toggle.is-pressed .theme-toggle__glyph { opacity: 0; }
+
+.theme-toggle.is-dragging .theme-toggle__knob {
+  transform: translateX(var(--drag-x));
+  transition: scale 260ms, background-color 200ms, box-shadow 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle__knob { transition: background-color 150ms, box-shadow 150ms; }
+  .theme-toggle.is-pressed .theme-toggle__knob { scale: none; }
+}
+
+/* The page cross-fade; the knob already moved, so it isn't animated twice */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: ease;
+}
+
+@media print {
+  .theme-toggle { display: none; }
+}
+
 /* ---------- Motion ---------- */
 .hero__stars {
   position: absolute;
@@ -489,9 +659,7 @@ a { color: var(--link); }
   50% { opacity: .9; }
 }
 
-@media (prefers-color-scheme: light) {
-  .hero__stars { display: none; }
-}
+[data-theme="light"] .hero__stars { display: none; }
 
 @keyframes nav-slide { from { transform: translateY(-80px); } }
 @keyframes fade-in { from { opacity: 0; } }
@@ -565,33 +733,31 @@ a { color: var(--link); }
   --hover-border: rgba(255, 255, 255, .24);
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --cat-bio: #1A7F37;
-    --cat-software: #CF222E;
-    --cat-eng: #9A6700;
-    --cat-hw: #0969DA;
-    --cat-data: #8250DF;
-    --cat-infra: #BC4C00;
+:root[data-theme="light"] {
+  --cat-bio: #1A7F37;
+  --cat-software: #CF222E;
+  --cat-eng: #9A6700;
+  --cat-hw: #0969DA;
+  --cat-data: #8250DF;
+  --cat-infra: #BC4C00;
 
-    /* The light palette measures 3.99 to 4.39:1 on the card surface. These text shades are
-       the closest same-hue values that reach 4.5:1. Borders keep the palette values above.
-       To use the exact palette for text, delete this block. */
-    --cat-bio-text: #197834;
-    --cat-software-text: #CA212D;
-    --cat-eng-text: #8E5F00;
-    --cat-hw-text: #0964D0;
-    --cat-data-text: #7A4BD2;
-    --cat-infra-text: #B14700;
+  /* The light palette measures 3.99 to 4.39:1 on the card surface. These text shades are
+     the closest same-hue values that reach 4.5:1. Borders keep the palette values above.
+     To use the exact palette for text, delete this block. */
+  --cat-bio-text: #197834;
+  --cat-software-text: #CA212D;
+  --cat-eng-text: #8E5F00;
+  --cat-hw-text: #0964D0;
+  --cat-data-text: #7A4BD2;
+  --cat-infra-text: #B14700;
 
-    --panel: #F7F9F7;
-    --facade-bg: #DDE4DF;
-    --modal-backdrop: rgba(15, 26, 25, .55);
-    --nav-stuck-bg: rgba(238, 242, 238, .95);
-    --hover-shadow: rgba(19, 32, 31, .18);
-    --soft-shadow: rgba(19, 32, 31, .10);
-    --hover-border: rgba(19, 32, 31, .32);
-  }
+  --panel: #F7F9F7;
+  --facade-bg: #DDE4DF;
+  --modal-backdrop: rgba(15, 26, 25, .55);
+  --nav-stuck-bg: rgba(238, 242, 238, .95);
+  --hover-shadow: rgba(19, 32, 31, .18);
+  --soft-shadow: rgba(19, 32, 31, .10);
+  --hover-border: rgba(19, 32, 31, .32);
 }
 
 [data-cat='bio'] { --c: var(--cat-bio); --c-text: var(--cat-bio-text); }
@@ -696,9 +862,7 @@ a { color: var(--link); }
 }
 
 /* The logo file is white; it needs to go dark on the light page background */
-@media (prefers-color-scheme: light) {
-  .site-nav.is-stuck .site-nav__home img { filter: brightness(.12); }
-}
+[data-theme="light"] .site-nav.is-stuck .site-nav__home img { filter: brightness(.12); }
 
 .portfolio-intro {
   position: relative;
@@ -1083,6 +1247,7 @@ a { color: var(--link); }
 .site-footer { border-top: 1px solid var(--border); }
 
 .site-footer__inner {
+  padding-right: calc(max(var(--gutter), env(safe-area-inset-right)) + var(--toggle-clear));
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
