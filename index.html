@@ -26,59 +26,637 @@
   <link rel="icon" href="assets/favicon-64.png" type="image/png">
   <link rel="preload" href="assets/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jetbrains-mono-700.woff2" as="font" type="font/woff2" crossorigin>
+  <script>if (matchMedia('(prefers-reduced-motion: no-preference)').matches) document.documentElement.classList.add('motion');</script>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
-  <div class="hero landing-hero">
-    <picture class="hero__photo">
-      <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" type="image/avif" srcset="assets/hero/alps-portrait-800.avif 800w" sizes="100vw" width="800" height="1600">
-      <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" srcset="assets/hero/alps-portrait-800.jpg 800w" sizes="100vw" width="800" height="1600">
-      <source media="(prefers-color-scheme: light)" type="image/avif" srcset="assets/hero/alps-1280.avif 1280w, assets/hero/alps-2000.avif 2000w" sizes="100vw" width="2000" height="1250">
-      <source media="(prefers-color-scheme: light)" srcset="assets/hero/alps-1280.jpg 1280w, assets/hero/alps-2000.jpg 2000w" sizes="100vw" width="2000" height="1250">
-      <source media="(orientation: portrait) and (max-width: 900px)" type="image/avif" srcset="assets/hero/yosemite-portrait-800.avif 800w, assets/hero/yosemite-portrait-1200.avif 1200w" sizes="100vw" width="1200" height="2400">
-      <source media="(orientation: portrait) and (max-width: 900px)" srcset="assets/hero/yosemite-portrait-800.jpg 800w, assets/hero/yosemite-portrait-1200.jpg 1200w" sizes="100vw" width="1200" height="2400">
-      <source type="image/avif" srcset="assets/hero/yosemite-1600.avif 1600w, assets/hero/yosemite-2560.avif 2560w" sizes="100vw" width="2560" height="1597">
-      <img src="assets/hero/yosemite-1600.jpg" srcset="assets/hero/yosemite-1600.jpg 1600w, assets/hero/yosemite-2560.jpg 2560w" sizes="100vw" width="2560" height="1597" fetchpriority="high" alt="The Milky Way over Yosemite Valley, with El Capitan, Half Dome and Bridalveil Fall above the forest" data-alt-light="Storm clouds over limestone peaks, a sunlit alpine meadow and pine forest">
-    </picture>
+  <div class="hero-scroller" id="top">
+    <div class="svh-probe" aria-hidden="true"></div>
+    <header class="hero combo-hero">
+      <picture class="hero__photo">
+        <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" type="image/avif" srcset="assets/hero/alps-portrait-800.avif 800w" sizes="100vw" width="800" height="1600">
+        <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" srcset="assets/hero/alps-portrait-800.jpg 800w" sizes="100vw" width="800" height="1600">
+        <source media="(prefers-color-scheme: light)" type="image/avif" srcset="assets/hero/alps-1280.avif 1280w, assets/hero/alps-2000.avif 2000w" sizes="100vw" width="2000" height="1250">
+        <source media="(prefers-color-scheme: light)" srcset="assets/hero/alps-1280.jpg 1280w, assets/hero/alps-2000.jpg 2000w" sizes="100vw" width="2000" height="1250">
+        <source media="(orientation: portrait) and (max-width: 900px)" type="image/avif" srcset="assets/hero/yosemite-portrait-800.avif 800w, assets/hero/yosemite-portrait-1200.avif 1200w" sizes="100vw" width="1200" height="2400">
+        <source media="(orientation: portrait) and (max-width: 900px)" srcset="assets/hero/yosemite-portrait-800.jpg 800w, assets/hero/yosemite-portrait-1200.jpg 1200w" sizes="100vw" width="1200" height="2400">
+        <source type="image/avif" srcset="assets/hero/yosemite-1600.avif 1600w, assets/hero/yosemite-2560.avif 2560w" sizes="100vw" width="2560" height="1597">
+        <img src="assets/hero/yosemite-1600.jpg" srcset="assets/hero/yosemite-1600.jpg 1600w, assets/hero/yosemite-2560.jpg 2560w" sizes="100vw" width="2560" height="1597" fetchpriority="high" alt="The Milky Way over Yosemite Valley, with El Capitan, Half Dome and Bridalveil Fall above the forest" data-alt-light="Storm clouds over limestone peaks, a sunlit alpine meadow and pine forest">
+      </picture>
 
-    <div class="hero__stars" aria-hidden="true"></div>
+      <div class="hero__stars" aria-hidden="true"></div>
 
-    <div class="landing-clouds" aria-hidden="true">
-      <div class="text-cloud text-cloud--light text-cloud--name"></div>
-      <div class="text-cloud text-cloud--light text-cloud--nav"></div>
-      <div class="text-cloud text-cloud--body"></div>
-    </div>
+      <div class="hero-layer hero-layer--landing">
+        <div class="landing-clouds" aria-hidden="true">
+          <div class="text-cloud text-cloud--light text-cloud--name"></div>
+          <div class="text-cloud text-cloud--light text-cloud--nav"></div>
+          <div class="text-cloud text-cloud--body"></div>
+        </div>
 
-    <div class="landing container">
-      <header class="landing__top">
-        <h1 class="landing__name photo-text photo-text-dark"><span>Akshit</span> <span>Monga</span></h1>
-        <nav class="landing-nav photo-text photo-text-dark" aria-label="Main">
-          <ul>
-            <li class="desktop-only"><a class="nav-link" href="portfolio/">Portfolio</a></li>
-            <li><a class="nav-link" href="assets/docs/resume.pdf" target="_blank" rel="noopener">Resume</a></li>
-            <li class="desktop-only"><a class="nav-link" href="https://www.linkedin.com/in/ak-creates/" target="_blank" rel="noopener">LinkedIn</a></li>
-            <li class="desktop-only"><a class="nav-link" href="https://github.com/akcheeto" target="_blank" rel="noopener">GitHub</a></li>
-          </ul>
-        </nav>
-      </header>
+        <div class="landing container">
+          <div class="landing__top">
+            <h1 class="landing__name photo-text photo-text-dark"><span>Akshit</span> <span>Monga</span></h1>
+            <nav class="landing-nav photo-text photo-text-dark" aria-label="Main">
+              <ul>
+                <li class="desktop-only"><a class="nav-link" href="#portfolio">Portfolio</a></li>
+                <li><a class="nav-link" href="assets/docs/resume.pdf" target="_blank" rel="noopener">Resume</a></li>
+                <li class="desktop-only"><a class="nav-link" href="https://www.linkedin.com/in/ak-creates/" target="_blank" rel="noopener">LinkedIn</a></li>
+                <li class="desktop-only"><a class="nav-link" href="https://github.com/akcheeto" target="_blank" rel="noopener">GitHub</a></li>
+              </ul>
+            </nav>
+          </div>
 
-      <main class="landing__bottom photo-text">
-        <div class="landing__text">
-          <p class="landing__desc">Biomedical engineer. I build hardware and software for medical devices, and I'm working toward brain–computer interfaces.</p>
-          <div class="landing__actions">
-            <a class="btn-primary" href="portfolio/">See my work</a>
-            <a class="photo-link" href="assets/docs/resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+          <div class="landing__bottom photo-text">
+            <div class="landing__text">
+              <p class="landing__desc">Biomedical engineer. I build hardware and software for medical devices, and I'm working toward brain–computer interfaces.</p>
+              <div class="landing__actions">
+                <a class="btn-primary" href="#portfolio">See my work</a>
+                <a class="photo-link" href="assets/docs/resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+              </div>
+            </div>
+            <p class="landing__caption">
+              <span class="only-dark">Yosemite Valley from Tunnel View. Photo by ferrantraite</span>
+              <span class="only-light">Alpstein Mountains, Switzerland</span>
+            </p>
           </div>
         </div>
-        <p class="landing__caption">
-          <span class="only-dark">Yosemite Valley from Tunnel View. Photo by ferrantraite</span>
-          <span class="only-light">Alpstein Mountains, Switzerland</span>
-        </p>
-      </main>
+      </div>
+
+      <div class="hero-layer hero-layer--portfolio" inert>
+        <div class="site-nav-slot">
+          <nav class="site-nav photo-text" id="siteNav" aria-label="Sections">
+            <div class="container site-nav__inner">
+              <a class="site-nav__home" href="#top" aria-label="Akshit Monga, back to the top">
+                <img src="assets/logos/ak-logo.png" width="56" height="56" alt="">
+                <span class="site-nav__name">Akshit Monga</span>
+              </a>
+              <button class="site-nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </button>
+              <ul class="site-nav__links" id="navMenu">
+                <li><a class="nav-link" href="#experience">Experience</a></li>
+                <li><a class="nav-link" href="#projects">Projects</a></li>
+                <li><a class="nav-link" href="#skills">Skills</a></li>
+                <li><a class="nav-link" href="#contact">Contact</a></li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+
+        <div class="portfolio-intro container photo-text">
+          <h1>Akshit Monga</h1>
+          <p class="portfolio-intro__text">Biomedical engineering graduate and robot operator at Physical Intelligence, applying to Electrical and Computer Engineering master's programs for Fall 2027. I combine hardware and software to change how people use medical devices, and I'm most interested in brain–computer interfaces.</p>
+          <div class="portfolio-intro__actions">
+            <button class="btn-primary" id="resumeToggle" type="button" aria-expanded="false" aria-controls="resumeViewer">Resume (PDF)</button>
+            <a class="photo-link" href="https://www.linkedin.com/in/ak-creates/" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="photo-link" href="https://github.com/akcheeto" target="_blank" rel="noopener">GitHub</a>
+            <a class="photo-link" href="#contact">Email</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="grain" aria-hidden="true"></div>
+    </header>
+    <span class="collapse-anchor" id="portfolio" aria-hidden="true"></span>
+  </div>
+
+  <main class="container">
+    <div class="resume-viewer" id="resumeViewer" hidden>
+      <iframe title="Akshit Monga's resume" data-src="assets/docs/resume.pdf"></iframe>
+      <a href="assets/docs/resume.pdf" target="_blank" rel="noopener">Open the PDF in a new tab</a>
     </div>
 
-    <div class="grain" aria-hidden="true"></div>
-  </div>
+    <section id="experience" class="section">
+      <h2 class="section-title">Experience</h2>
+      <div class="exp-list">
+        <article class="exp-card">
+          <div class="exp-card__logo">
+            <picture>
+              <source media="(prefers-color-scheme: light)" srcset="assets/logos/pi-mark-black.png">
+              <img src="assets/logos/pi-mark-white.png" width="134" height="128" loading="lazy" alt="Physical Intelligence logo">
+            </picture>
+          </div>
+          <div class="exp-card__body">
+            <div class="exp-card__head">
+              <div class="exp-card__title">
+                <h3>Physical Intelligence</h3>
+                <p class="exp-card__role">Robot operator &amp; Project lead</p>
+              </div>
+              <p class="exp-card__date">Jun 2026 – Present</p>
+            </div>
+            <ul class="exp-card__bullets">
+              <li>Help lead a robot operator research team, running policy evaluations for research scientists and reporting to the Specialized Project Lead and Data Operator Specialists on process improvements.</li>
+              <li>Run and review evaluations of researcher-specified VLA policy variants (interventions, fishing, memory context windows).</li>
+              <li>Trained operators on running evaluations and helped standardize training and workflows across the team.</li>
+            </ul>
+            <ul class="tags">
+              <li class="tag" data-cat="hw">Robotics</li>
+              <li class="tag" data-cat="software">VLA Policies</li>
+              <li class="tag" data-cat="software">AI Model Evaluation</li>
+              <li class="tag" data-cat="eng">Operator Training</li>
+              <li class="tag" data-cat="eng">Process Optimization</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="exp-card">
+          <div class="exp-card__logo">
+            <img src="assets/logos/ascend-mark.png" width="128" height="128" loading="lazy" alt="Ascend Clinical logo">
+          </div>
+          <div class="exp-card__body">
+            <div class="exp-card__head">
+              <div class="exp-card__title">
+                <h3>Ascend Clinical (Eurofins)</h3>
+                <p class="exp-card__role">Medical Laboratory Assistant</p>
+              </div>
+              <p class="exp-card__date">Jul 2025 – Jan 2026</p>
+            </div>
+            <ul class="exp-card__bullets">
+              <li>Ran daily testing and QC in a CLIA-regulated clinical lab, processing 200+ patient samples a day across multiple assay platforms.</li>
+              <li>Managed LIMS documentation for 500+ samples a week: tracked problem accessions, flagged deviations and coordinated corrective actions.</li>
+              <li>Worked across departments and with Boston Heart Diagnostics to resolve missing tests and improve sample shipping logistics.</li>
+              <li>Set up automated instruments and troubleshot hardware issues to keep testing running.</li>
+            </ul>
+            <ul class="tags">
+              <li class="tag" data-cat="bio">CLIA</li>
+              <li class="tag" data-cat="bio">CAP</li>
+              <li class="tag" data-cat="data">LIMS</li>
+              <li class="tag" data-cat="bio">Root Cause Analysis</li>
+              <li class="tag" data-cat="bio">V&amp;V</li>
+              <li class="tag" data-cat="eng">ISO 15189</li>
+              <li class="tag" data-cat="bio">Quality Control</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="exp-card">
+          <div class="exp-card__logo">
+            <img src="assets/logos/jabil-a.png" width="176" height="128" loading="lazy" alt="Jabil logo">
+          </div>
+          <div class="exp-card__body">
+            <div class="exp-card__head">
+              <div class="exp-card__title">
+                <h3>Jabil</h3>
+                <p class="exp-card__role">R&amp;D Engineering Intern</p>
+              </div>
+              <p class="exp-card__date">Aug 2024 – Jun 2025</p>
+            </div>
+            <ul class="exp-card__bullets">
+              <li>Built an AI-powered Design for Excellence (DfX) knowledge system for PCB and medical device design, cutting design time 70% on average (87% best case).</li>
+              <li>Engineered the full RAG pipeline from scratch with Python, LangChain, ChromaDB and GPT-4o, indexing 500+ pages of internal manufacturing documentation.</li>
+              <li>Designed the semantic search layer with OpenAI embeddings and RetrievalQA to surface machine-specific constraints.</li>
+              <li>Validated it with manufacturing engineers in controlled benchmarks.</li>
+              <li>Formal lab training in R&amp;D instrumentation, design of experiments (DOE), SOPs and data management.</li>
+            </ul>
+            <ul class="tags">
+              <li class="tag" data-cat="software">Python</li>
+              <li class="tag" data-cat="software">LangChain</li>
+              <li class="tag" data-cat="data">ChromaDB</li>
+              <li class="tag" data-cat="software">GPT-4o</li>
+              <li class="tag" data-cat="software">RAG</li>
+              <li class="tag" data-cat="infra">Azure</li>
+              <li class="tag" data-cat="eng">Agile</li>
+              <li class="tag" data-cat="eng">ISO 13485</li>
+              <li class="tag" data-cat="eng">DOE</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="projects" class="section">
+      <h2 class="section-title">Projects</h2>
+      <div class="project-grid">
+        <article class="project-card">
+          <div class="project-card__media">
+            <img class="on-white" src="assets/images/cards/emg-envelope.webp" width="1360" height="552" loading="lazy" alt="EMG signal envelope from forearm muscle recordings">
+          </div>
+          <div class="project-card__body">
+            <div class="project-card__head">
+              <h3><button class="project-card__open" type="button" data-modal="modal-biomems">BioMEMS prosthetic hand</button></h3>
+              <span class="chip-oss" data-cat="bio">open source</span>
+            </div>
+            <p>An EMG-controlled hand: MyoWare sensors on the forearm feed an Arduino that filters the signal in real time and drives a servo for each finger. Over 85% signal-to-motion classification accuracy.</p>
+            <ul class="tags">
+              <li class="tag" data-cat="hw">Arduino</li>
+              <li class="tag" data-cat="hw">Signal Processing</li>
+              <li class="tag" data-cat="hw">MyoWare EMG</li>
+              <li class="tag" data-cat="eng">3D Printing</li>
+              <li class="tag" data-cat="eng">System Design</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-card__media">
+            <img class="pos-top" src="assets/images/cards/dfx-chatbot.webp" width="1240" height="688" loading="lazy" alt="Screenshot of the design-for-manufacturability chat assistant">
+          </div>
+          <div class="project-card__body">
+            <div class="project-card__head">
+              <h3><button class="project-card__open" type="button" data-modal="modal-dfx">AI chatbot for design manufacturability</button></h3>
+            </div>
+            <p>A RAG assistant I built at Jabil that cut design review time by up to 87%. It answers from 500+ pages of internal manufacturing docs and runs on Azure with Teams integration.</p>
+            <ul class="tags">
+              <li class="tag" data-cat="software">Python</li>
+              <li class="tag" data-cat="software">LangChain</li>
+              <li class="tag" data-cat="data">ChromaDB</li>
+              <li class="tag" data-cat="software">GPT-4o</li>
+              <li class="tag" data-cat="software">RAG</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-card__media">
+            <img src="assets/images/cards/stent-1.webp" width="1360" height="802" loading="lazy" alt="FEA stress plot of a coronary stent geometry">
+          </div>
+          <div class="project-card__body">
+            <div class="project-card__head">
+              <h3><button class="project-card__open" type="button" data-modal="modal-stent">Coronary stent design and FEA</button></h3>
+            </div>
+            <p>Three stent geometries modeled in SolidWorks and run through non-linear FEA in ANSYS. Compared nitinol with Ti-6Al-4V for fatigue life and resin-printed a prototype.</p>
+            <ul class="tags">
+              <li class="tag" data-cat="eng">SolidWorks</li>
+              <li class="tag" data-cat="eng">ANSYS</li>
+              <li class="tag" data-cat="eng">FEA</li>
+              <li class="tag" data-cat="eng">Rapid Prototyping</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-card__media">
+            <img src="assets/images/cards/pfa-catheter.webp" width="1360" height="1088" loading="lazy" alt="Concept model of a flower-configuration ablation catheter tip">
+          </div>
+          <div class="project-card__body">
+            <div class="project-card__head">
+              <h3><button class="project-card__open" type="button" data-modal="modal-pfa">PFA catheter design and research</button></h3>
+            </div>
+            <p>A pulsed field ablation catheter for atrial fibrillation, shaped by interviews with cardiologists and R&amp;D engineers. A flower configuration with contact-force sensing.</p>
+            <ul class="tags">
+              <li class="tag" data-cat="bio">Medical Device Design</li>
+              <li class="tag" data-cat="bio">Electrophysiology</li>
+              <li class="tag" data-cat="bio">Regulatory Affairs</li>
+              <li class="tag" data-cat="data">Industry Research</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-card__media">
+            <img class="on-white fit-contain" src="assets/images/cards/microneedle-chart.webp" width="1350" height="704" loading="lazy" alt="Chart of insulin concentration over time through a microneedle">
+          </div>
+          <div class="project-card__body">
+            <div class="project-card__head">
+              <h3><button class="project-card__open" type="button" data-modal="modal-microneedle">Microneedle insulin delivery</button></h3>
+            </div>
+            <p>Simulated insulin delivery from a 256-needle array in COMSOL to tune needle geometry and model diffusion. Validated with 3D-printed prototypes in agarose tissue analogs.</p>
+            <ul class="tags">
+              <li class="tag" data-cat="eng">COMSOL</li>
+              <li class="tag" data-cat="eng">CFD</li>
+              <li class="tag" data-cat="bio">Diffusion Modeling</li>
+              <li class="tag" data-cat="eng">3D Printing</li>
+              <li class="tag" data-cat="bio">Pharmacokinetics</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-card__media project-card__media--video">
+            <button class="video-facade" type="button" data-video="XLHgE2Hd5W0" data-title="Finger prosthesis assembly walkthrough" aria-label="Play assembly walkthrough video">
+              <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="27" stroke="currentColor" stroke-width="1.5"/><path d="M23 19.5v17l14-8.5-14-8.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <span>Assembly walkthrough video</span>
+            </button>
+          </div>
+          <div class="project-card__body">
+            <div class="project-card__head">
+              <h3><button class="project-card__open" type="button" data-modal="modal-finger">Finger prosthesis assembly</button></h3>
+              <span class="chip-oss" data-cat="bio">open source</span>
+            </div>
+            <p>One of my first CAD assemblies, every part modeled from scratch and sized for different fingers. I want to rebuild it at higher fidelity.</p>
+            <ul class="tags">
+              <li class="tag" data-cat="eng">SolidWorks</li>
+              <li class="tag" data-cat="eng">3D CAD</li>
+              <li class="tag" data-cat="bio">Prosthetic Design</li>
+              <li class="tag" data-cat="eng">Mechanical Assembly</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills" class="section">
+      <h2 class="section-title">Skills</h2>
+      <div class="skill-grid">
+        <div class="skill-card" data-cat="bio">
+          <h3>Lab techniques</h3>
+          <ul class="chips">
+            <li class="chip">ELISA</li>
+            <li class="chip">HPLC</li>
+            <li class="chip">LC-MS</li>
+            <li class="chip">PCR</li>
+            <li class="chip">Gel Electrophoresis</li>
+            <li class="chip">SEM</li>
+            <li class="chip">FTIR</li>
+            <li class="chip">MALS</li>
+            <li class="chip">Cell Culture</li>
+            <li class="chip">Western Blot</li>
+            <li class="chip">Quality Control</li>
+          </ul>
+        </div>
+        <div class="skill-card" data-cat="software">
+          <h3>Programming and AI</h3>
+          <ul class="chips">
+            <li class="chip">Python</li>
+            <li class="chip">PyTorch</li>
+            <li class="chip">NumPy</li>
+            <li class="chip">Pandas</li>
+            <li class="chip">Scikit-learn</li>
+            <li class="chip">LangChain</li>
+            <li class="chip">JavaScript</li>
+            <li class="chip">R</li>
+            <li class="chip">Git/GitHub</li>
+          </ul>
+        </div>
+        <div class="skill-card" data-cat="eng">
+          <h3>Engineering and CAD</h3>
+          <ul class="chips">
+            <li class="chip">SolidWorks (Certified)</li>
+            <li class="chip">COMSOL Multiphysics</li>
+            <li class="chip">ANSYS</li>
+            <li class="chip">MATLAB</li>
+            <li class="chip">LabVIEW</li>
+            <li class="chip">FEA</li>
+            <li class="chip">3D Printing</li>
+            <li class="chip">Rapid Prototyping</li>
+          </ul>
+        </div>
+        <div class="skill-card" data-cat="hw">
+          <h3>Hardware and embedded</h3>
+          <ul class="chips">
+            <li class="chip">Arduino</li>
+            <li class="chip">Raspberry Pi</li>
+            <li class="chip">Microcontrollers</li>
+            <li class="chip">Signal Processing</li>
+            <li class="chip">EMG/Biosensors</li>
+            <li class="chip">Statistical Analysis</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section contact">
+      <h2 class="section-title">Contact</h2>
+      <div class="contact__body">
+        <p class="contact__lead">Email is the fastest way to reach me.</p>
+        <a class="contact__email" id="emailLink" href="mailto:akshitmonga1@gmail.com" title="Click to copy">akshitmonga1@gmail.com</a>
+        <span class="visually-hidden" id="emailStatus" role="status"></span>
+        <div class="contact__links">
+          <a href="https://www.linkedin.com/in/ak-creates/" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://github.com/akcheeto" target="_blank" rel="noopener">GitHub</a>
+          <a href="assets/docs/resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p>
+        <span class="only-dark">Photo of Yosemite Valley by ferrantraite (iStock). Self-hosted on my homelab.</span>
+        <span class="only-light">Photo: Alpstein Mountains, Switzerland. Self-hosted on my homelab.</span>
+      </p>
+      <a href="https://github.com/akcheeto/monga-tech" target="_blank" rel="noopener">Site source on GitHub</a>
+    </div>
+  </footer>
+
+  <!-- Project modals: text carried over from the previous site -->
+  <dialog class="modal" id="modal-dfx" aria-labelledby="modal-dfx-title">
+    <div class="modal__panel">
+      <button class="modal__close" type="button" aria-label="Close">&times;</button>
+      <div class="modal__head">
+        <h2 id="modal-dfx-title">AI Chatbot for Design Manufacturability</h2>
+        <p class="modal__subtitle">RAG-Powered Knowledge System · Jabil R&amp;D</p>
+      </div>
+      <p>During my R&amp;D internship at Jabil, I led the development of an AI assistant that fundamentally changed how engineers access manufacturing guidelines. The problem was simple: engineers were spending way too long digging through documentation to find design constraints. Our 4-person team built a chatbot that could answer those questions in seconds.</p>
+      <p>The system is a full RAG pipeline: we ingested 500+ pages of internal DfX documentation, chunked and embedded them into ChromaDB, and wired it up to GPT-4o through LangChain. Engineers ask a question in natural language, and it pulls the most relevant constraints with source references. We deployed it on Azure with Microsoft Teams integration so it fit into existing workflows.</p>
+      <dl class="modal__stats">
+        <div><dt>Faster Design Reviews</dt><dd>87%</dd></div>
+        <div><dt>Time Savings (Benchmarked)</dt><dd>70%+</dd></div>
+        <div><dt>Pages of Docs Indexed</dt><dd>500+</dd></div>
+      </dl>
+      <ul class="tags">
+        <li class="tag" data-cat="software">Python</li>
+        <li class="tag" data-cat="software">LangChain</li>
+        <li class="tag" data-cat="data">ChromaDB</li>
+        <li class="tag" data-cat="software">GPT-4o</li>
+        <li class="tag" data-cat="software">RAG</li>
+        <li class="tag" data-cat="infra">Azure</li>
+        <li class="tag" data-cat="software">NLP</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="modal-biomems" aria-labelledby="modal-biomems-title">
+    <div class="modal__panel">
+      <button class="modal__close" type="button" aria-label="Close">&times;</button>
+      <div class="modal__head">
+        <h2 id="modal-biomems-title">BioMEMs Prosthetic Hand</h2>
+        <p class="modal__subtitle">EMG-Controlled Multi-DOF Prosthetic</p>
+      </div>
+      <p>I've always been fascinated by brain-computer interfaces. It's what got me into biomedical engineering in the first place. This project was my first real step toward that goal. I built a myoelectric prosthetic hand that reads muscle signals from the forearm and translates them into finger movement.</p>
+      <p>The system uses MyoWare surface EMG sensors on the forearm flexor compartment. The raw signals go through real-time filtering (moving average, adaptive hysteresis thresholding) on an Arduino Uno, which maps the processed signals to servo motors controlling individual fingers. The hand itself is fully 3D-printed on my modded Ender 3, with a tendon routing system I iterated on through 10+ design cycles to get the articulation right.</p>
+      <figure>
+        <figcaption>Surface EMG Activation by Digit: Multi-Channel Forearm Electrode Array</figcaption>
+        <img src="assets/images/emg-by-digit.png" width="2000" height="1668" loading="lazy" alt="Surface EMG activation by digit across a multi-channel forearm electrode array">
+      </figure>
+      <figure>
+        <figcaption>EMG Envelope Comparison Across Digits</figcaption>
+        <img src="assets/images/cards/emg-envelope.webp" width="1360" height="552" loading="lazy" alt="EMG envelope comparison across digits">
+      </figure>
+      <div class="modal__details">
+        <div>
+          <h3>What I Built</h3>
+          <ul>
+            <li>3-phase development pipeline: signal acquisition, processing, actuation</li>
+            <li>Real-time DSP with moving average filtering and adaptive thresholding</li>
+            <li>Achieved &gt;85% signal-to-motion classification accuracy</li>
+            <li>Modular 3D-printed hand in PLA/PETG/TPU with servo-driven tendon actuation</li>
+            <li>Scalable embedded framework designed for expansion to 3+ finger control</li>
+          </ul>
+        </div>
+      </div>
+      <ul class="tags">
+        <li class="tag" data-cat="hw">Arduino</li>
+        <li class="tag" data-cat="hw">Signal Processing</li>
+        <li class="tag" data-cat="hw">MyoWare EMG</li>
+        <li class="tag" data-cat="hw">MEMs Biosensors</li>
+        <li class="tag" data-cat="eng">3D Printing</li>
+        <li class="tag" data-cat="eng">System Design</li>
+        <li class="tag" data-cat="hw">Servo Motors</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="modal-microneedle" aria-labelledby="modal-microneedle-title">
+    <div class="modal__panel">
+      <button class="modal__close" type="button" aria-label="Close">&times;</button>
+      <div class="modal__video">
+        <button class="video-facade" type="button" data-video="Rw4mbitg494" data-title="Microneedle insulin delivery video" aria-label="Play microneedle insulin delivery video">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="27" stroke="currentColor" stroke-width="1.5"/><path d="M23 19.5v17l14-8.5-14-8.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>Microneedle insulin delivery video</span>
+        </button>
+      </div>
+      <div class="modal__head">
+        <h2 id="modal-microneedle-title">Microneedle Insulin Delivery</h2>
+        <p class="modal__subtitle">COMSOL Simulation &amp; Prototype Fabrication</p>
+      </div>
+      <p>I modeled microneedle-based insulin delivery in COMSOL Multiphysics, simulating how insulin diffuses through skin layers over time. The goal was to optimize needle geometry for a 256-needle array that delivers a uniform therapeutic dose.</p>
+      <p>COMSOL was a beast to learn from scratch. I rebuilt the model at least 10 times over multiple weeks. Some of my most frustrating bugs were solved by toggling a single checkbox I didn't know existed. But the payoff was worth it: satisfying heat maps, validated concentration profiles, and a 3D-printed prototype tested in agarose tissue analogs.</p>
+      <figure>
+        <figcaption>Insulin Diffusion in Single Microneedle Over 150s</figcaption>
+        <img src="assets/images/cards/microneedle-chart.webp" width="1350" height="704" loading="lazy" alt="Chart of insulin concentration results through a single microneedle over 150 seconds">
+      </figure>
+      <p>The graph shows concentration at different time intervals as insulin moves vertically through the needle. The 256-needle array configuration ended up being the most efficient for uniform insulin transfer.</p>
+      <div class="modal__details">
+        <div>
+          <h3>Key Outcomes</h3>
+          <ul>
+            <li>Designed 3 prototype arrays with boundary layer modeling</li>
+            <li>Applied dermal and transdermal diffusion constraints</li>
+            <li>&gt;92% insulin uptake efficiency visualized via heat maps</li>
+            <li>3D-printed MVP with biocompatible resins</li>
+            <li>Validated dose uniformity in agarose diffusion tests</li>
+          </ul>
+        </div>
+      </div>
+      <ul class="tags">
+        <li class="tag" data-cat="eng">COMSOL</li>
+        <li class="tag" data-cat="eng">CFD</li>
+        <li class="tag" data-cat="bio">Diffusion Modeling</li>
+        <li class="tag" data-cat="bio">Biocompatible Materials</li>
+        <li class="tag" data-cat="bio">Pharmacokinetics</li>
+        <li class="tag" data-cat="eng">3D Printing</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="modal-stent" aria-labelledby="modal-stent-title">
+    <div class="modal__panel">
+      <button class="modal__close" type="button" aria-label="Close">&times;</button>
+      <div class="modal__head">
+        <h2 id="modal-stent-title">Coronary Stent Design &amp; FEA</h2>
+        <p class="modal__subtitle">Cardiovascular Device Engineering</p>
+      </div>
+      <p>Coronary stents are one of the medical devices that originally inspired me to pursue BME. My team designed and evaluated three stent geometries: diamond mesh, auxetic, and twisted-link, then ran non-linear FEA to simulate balloon angioplasty loading conditions.</p>
+      <p>We compared nitinol and Ti-6Al-4V for fatigue life and radial strength, achieving &gt;2.0 safety factors and &gt;20% peak stress reduction through geometry optimization. I also fabricated a prototype using resin stereolithography and mechanically tested it on an Instron.</p>
+      <div class="modal__gallery modal__gallery--2">
+        <figure>
+          <img src="assets/images/cards/stent-1.webp" width="1360" height="802" loading="lazy" alt="FEA stress plot of a hexagonal stent">
+          <figcaption>Hexagonal stent under simulated balloon angioplasty loads</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/images/stent-2.png" width="1442" height="688" loading="lazy" alt="FEA stress plot of a diamond mesh stent">
+          <figcaption>Diamond mesh stent under applied loads</figcaption>
+        </figure>
+      </div>
+      <div class="modal__gallery modal__gallery--3">
+        <figure>
+          <img src="assets/images/stent-3.png" width="784" height="590" loading="lazy" alt="Stress-strain curves comparing stent materials">
+          <figcaption>Material stress-strain comparison</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/images/stent-4.png" width="1184" height="598" loading="lazy" alt="Simulation of a balloon inflating a stent">
+          <figcaption>Balloon inflation simulation</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/images/stent-5.png" width="812" height="582" loading="lazy" alt="Finite element mesh of a stent">
+          <figcaption>Meshing: took multiple hours :0</figcaption>
+        </figure>
+      </div>
+      <ul class="tags">
+        <li class="tag" data-cat="eng">SolidWorks</li>
+        <li class="tag" data-cat="eng">ANSYS</li>
+        <li class="tag" data-cat="eng">FEA</li>
+        <li class="tag" data-cat="eng">Mechanical Testing</li>
+        <li class="tag" data-cat="eng">Rapid Prototyping</li>
+        <li class="tag" data-cat="bio">Ti-6Al-4V</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="modal-pfa" aria-labelledby="modal-pfa-title">
+    <div class="modal__panel">
+      <button class="modal__close" type="button" aria-label="Close">&times;</button>
+      <img class="modal__image" src="assets/images/cards/pfa-catheter.webp" width="1360" height="1088" loading="lazy" alt="Concept model of a flower-configuration PFA catheter tip">
+      <div class="modal__head">
+        <h2 id="modal-pfa-title">PFA Catheter Design &amp; Research</h2>
+        <p class="modal__subtitle">Next-Generation Cardiac Ablation</p>
+      </div>
+      <p>This project was a deep dive into Pulsed Field Ablation technology for treating atrial fibrillation. I conducted extensive research into the current catheter market, interviewed cardiologists, R&amp;D engineers, and regulatory experts, and used that insight to design a novel flower-configuration catheter with integrated contact-force sensing.</p>
+      <div class="modal__details">
+        <div>
+          <h3>Research &amp; Design</h3>
+          <ul>
+            <li>15+ expert interviews across the medical device industry</li>
+            <li>Analyzed the PFA catheter competitive landscape</li>
+            <li>Identified key unmet clinical needs</li>
+            <li>Developed novel flower-configuration with contact-force sensors</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Clinical Advantages</h3>
+          <ul>
+            <li>Enhanced electrode-tissue contact</li>
+            <li>Real-time force feedback during ablation</li>
+            <li>Improved lesion quality and reduced procedure time</li>
+            <li>Designed to minimize complication risk</li>
+          </ul>
+        </div>
+      </div>
+      <ul class="tags">
+        <li class="tag" data-cat="bio">Medical Device Design</li>
+        <li class="tag" data-cat="bio">Electrophysiology</li>
+        <li class="tag" data-cat="bio">Regulatory Affairs</li>
+        <li class="tag" data-cat="data">Industry Research</li>
+        <li class="tag" data-cat="hw">Contact Force Sensing</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="modal-finger" aria-labelledby="modal-finger-title">
+    <div class="modal__panel">
+      <button class="modal__close" type="button" aria-label="Close">&times;</button>
+      <div class="modal__video">
+        <button class="video-facade" type="button" data-video="XLHgE2Hd5W0" data-title="Finger prosthesis assembly walkthrough" aria-label="Play assembly walkthrough video">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="27" stroke="currentColor" stroke-width="1.5"/><path d="M23 19.5v17l14-8.5-14-8.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>Assembly walkthrough video</span>
+        </button>
+      </div>
+      <div class="modal__head">
+        <h2 id="modal-finger-title">Finger Prosthesis Assembly</h2>
+        <p class="modal__subtitle">3D CAD Modeling Project</p>
+      </div>
+      <p>This was one of my first full assemblies from scratch. I modeled every piece, added variable lengths and sizes, and put together the full assembly. It's rudimentary, but I'm fond of it. Prosthetics are something I want to work on long-term, and this was where it started. I'd love to revisit this with significantly better CAD skills.</p>
+      <div class="modal__details">
+        <div>
+          <h3>What I Did</h3>
+          <ul>
+            <li>Modeled all components from scratch in SolidWorks</li>
+            <li>Variable sizing for different finger dimensions</li>
+            <li>Created mechanical joints and connection points</li>
+            <li>Assembly constraints and fit verification</li>
+          </ul>
+        </div>
+      </div>
+      <ul class="tags">
+        <li class="tag" data-cat="eng">SolidWorks</li>
+        <li class="tag" data-cat="eng">3D CAD</li>
+        <li class="tag" data-cat="bio">Prosthetic Design</li>
+        <li class="tag" data-cat="eng">Mechanical Assembly</li>
+      </ul>
+    </div>
+  </dialog>
 </body>
 </html>
