@@ -84,7 +84,10 @@
   height: 160px;
   background: linear-gradient(to bottom, transparent, var(--bg));
   pointer-events: none;
+  z-index: 3;
 }
+
+.portfolio-hero .grain { z-index: 3; } /* over the nav and intro text, as on the landing page */
 
 /* The slot holds the nav's space so the header keeps its height when the nav is stuck */
 .site-nav-slot {
@@ -184,7 +187,6 @@
 
 .portfolio-intro {
   position: relative;
-  z-index: 1;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -532,7 +534,9 @@
 }
 
 .contact__email {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--link);
   font-size: clamp(20px, 6.2vw, 28px);
   line-height: 1.4;
@@ -760,6 +764,115 @@
 
 /* Scroll lock while a modal is open */
 html.modal-open { overflow: hidden; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 999.98px) {
+  .project-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 899.98px) {
+  .skill-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 699.98px) {
+  .section { padding-top: 72px; }
+  .project-grid { gap: 28px; }
+  .skill-grid { gap: 20px; }
+  .exp-list { gap: 20px; }
+
+  /* Nav collapses to the logo plus a menu button */
+  .site-nav-slot { min-height: calc(88px + env(safe-area-inset-top)); }
+
+  .site-nav {
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: 16px;
+  }
+
+  .site-nav__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .site-nav__toggle { display: inline-flex; }
+
+  .site-nav__links {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: max(var(--gutter), env(safe-area-inset-right));
+    z-index: 1;
+    flex-direction: column;
+    gap: 0;
+    min-width: 200px;
+    padding: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 12px 24px var(--hover-shadow);
+    text-shadow: none;
+    --underline: var(--link);
+    --focus: var(--link);
+  }
+
+  .site-nav.is-open .site-nav__links { display: flex; }
+
+  .site-nav__links .nav-link,
+  .site-nav.is-stuck .site-nav__links .nav-link {
+    display: flex;
+    padding: 0 12px;
+    color: var(--text);
+  }
+
+  .site-nav__links .nav-link::after {
+    left: 12px;
+    max-width: calc(100% - 24px);
+  }
+
+  /* Experience: 48px logo inline with the company row, date under the role */
+  .exp-card {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 16px 14px;
+    padding: 20px;
+  }
+
+  .exp-card__logo {
+    display: block;
+    width: 48px;
+  }
+
+  .exp-card__logo img {
+    width: 48px;
+    height: auto;
+    max-height: 48px;
+    object-fit: contain;
+  }
+
+  .exp-card__body { display: contents; }
+  .exp-card__head { display: block; }
+  .exp-card__bullets, .exp-card .tags { grid-column: 1 / -1; }
+
+  .exp-card__bullets { padding-left: 18px; }
+  .exp-card__bullets li { padding-left: 4px; }
+
+  .exp-card__date {
+    margin-top: 4px;
+    white-space: normal;
+  }
+
+  .project-card__body, .skill-card { padding: 20px; }
+
+  .site-footer__inner { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+
+  .modal__stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
 
 /* ---------- Motion ---------- */
 /* Hidden until the scroll reveal fires; the flag is only set when motion is allowed and JS runs */

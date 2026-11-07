@@ -393,6 +393,18 @@ a { color: var(--link); }
   .text-cloud--body { left: -40px; bottom: -40px; width: 470px; height: 380px; }
 }
 
+/* Phone landscape and other short viewports: smaller type, and the hero scrolls past its 560px minimum */
+@media (max-height: 500px) and (orientation: landscape) {
+  .landing { padding-top: calc(env(safe-area-inset-top) + 24px); padding-bottom: calc(env(safe-area-inset-bottom) + 20px); }
+  .landing__name { margin-top: 0; font-size: 40px; }
+  .landing__name span { display: inline; }
+  .landing-nav { margin-top: -6px; }
+  .landing__text { gap: 16px; margin-bottom: 12px; }
+  .landing__desc { font-size: 16px; line-height: 1.5; }
+  .landing__actions .photo-link { display: inline-flex; }
+  .landing__actions .btn-primary { width: auto; min-height: 44px; }
+}
+
 /* ---------- Motion ---------- */
 .hero__stars {
   position: absolute;
