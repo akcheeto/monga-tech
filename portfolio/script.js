@@ -1,200 +1,213 @@
-// Initialize immediately — no loading screen
-document.addEventListener('DOMContentLoaded', function() {
-    const loadingScreen = document.querySelector('.loading-screen');
-    if (loadingScreen) loadingScreen.style.display = 'none';
-    initializePageAnimations();
-});
+// Portfolio page behavior: sticky nav, phone menu, project modals, video facades,
+// resume viewer and the copy-email link.
+(function () {
+  'use strict';
 
-function initializePageAnimations() {
-    anime({ targets: '.main-content', opacity: [0, 1], duration: 300, easing: 'easeOutQuad' });
-    anime({ targets: '.header', translateY: [-80, 0], duration: 350, easing: 'easeOutCubic' });
-    anime({ targets: '.logo', opacity: [0, 1], duration: 300, delay: 100, easing: 'easeOutQuad' });
-    anime({ targets: '.nav-links li', opacity: [0, 1], translateY: [-12, 0], duration: 300, delay: anime.stagger(50, {start: 150}), easing: 'easeOutQuad' });
-    anime({ targets: '.hero-title', opacity: [0, 1], translateY: [15, 0], duration: 450, delay: 200, easing: 'easeOutCubic' });
+  /* ---------- Sticky nav ---------- */
+  var hero = document.querySelector('.portfolio-hero');
+  var nav = document.getElementById('siteNav');
 
-    anime({
-        targets: '.hero-title',
-        textShadow: [
-            {value: '0 0 20px rgba(0, 245, 255, 0.4)', duration: 0},
-            {value: '0 0 30px rgba(0, 245, 255, 0.6)', duration: 2500},
-            {value: '0 0 20px rgba(0, 245, 255, 0.4)', duration: 2500}
-        ],
-        loop: true, delay: 800, easing: 'easeInOutSine'
-    });
+  new IntersectionObserver(function (entries) {
+    nav.classList.toggle('is-stuck', !entries[0].isIntersecting);
+  }).observe(hero);
 
-    anime({ targets: '.hero-subtitle', opacity: [0, 1], translateY: [10, 0], duration: 400, delay: 300, easing: 'easeOutCubic' });
-    anime({ targets: '.stat-card', opacity: [0, 1], translateY: [15, 0], scale: [0.97, 1], duration: 350, delay: anime.stagger(80, {start: 350}), easing: 'easeOutCubic' });
+  /* ---------- Phone menu ---------- */
+  var navToggle = document.getElementById('navToggle');
 
-    const statNumbers = document.querySelectorAll('.stat-number');
-    statNumbers.forEach((stat, index) => {
-        const targetValue = parseInt(stat.getAttribute('data-value'));
-        anime({
-            targets: stat, innerHTML: [0, targetValue], round: 1,
-            duration: 800, delay: 400 + (index * 100), easing: 'easeOutCubic',
-            update: function() { stat.innerHTML = Math.round(stat.innerHTML) + '+'; }
-        });
-    });
+  function setMenu(open) {
+    nav.classList.toggle('is-open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+  }
 
-    anime({ targets: '#resumeToggleBtn', opacity: [0, 1], translateY: [15, 0], scale: [0.97, 1], duration: 350, delay: 500, easing: 'easeOutCubic' });
+  navToggle.addEventListener('click', function () {
+    setMenu(navToggle.getAttribute('aria-expanded') !== 'true');
+  });
 
-    createAnimatedParticles();
-    setupScrollAnimations();
-}
+  nav.addEventListener('click', function (event) {
+    if (event.target.closest('.nav-link')) setMenu(false);
+  });
 
-function createAnimatedParticles() {
-    const container = document.getElementById('bgAnimation');
-    for (let i = 0; i < 25; i++) {
-        const particle = document.createElement('div');
-        particle.className = 'particle';
-        particle.style.left = Math.random() * 100 + '%';
-        particle.style.top = (100 + Math.random() * 20) + '%';
-        particle.style.animationDuration = (10 + Math.random() * 8) + 's';
-        particle.style.animationDelay = (Math.random() * 8) + 's';
-        container.appendChild(particle);
+  document.addEventListener('click', function (event) {
+    if (!nav.contains(event.target)) setMenu(false);
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && navToggle.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      navToggle.focus();
     }
-}
+  });
 
-function setupScrollAnimations() {
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting && !entry.target.classList.contains('animated')) {
-                entry.target.classList.add('animated');
-                const el = entry.target;
+  /* ---------- Video facades: nothing loads from YouTube until a click ---------- */
+  var activeVideos = [];
 
-                if (el.classList.contains('section-title')) {
-                    anime({ targets: el, opacity: [0, 1], translateY: [12, 0], duration: 350, easing: 'easeOutCubic' });
-                }
-                if (el.classList.contains('experience-card')) {
-                    anime({ targets: el, opacity: [0, 1], translateX: [-20, 0], duration: 400, easing: 'easeOutCubic' });
-                    anime({ targets: el.querySelectorAll('.experience-highlights li'), opacity: [0, 1], translateX: [-10, 0], duration: 300, delay: anime.stagger(30, {start: 120}), easing: 'easeOutQuad' });
-                }
-                if (el.classList.contains('project-card')) {
-                    anime({ targets: el, opacity: [0, 1], translateY: [20, 0], scale: [0.98, 1], duration: 350, easing: 'easeOutCubic' });
-                    anime({ targets: el.querySelectorAll('.tech-tag'), opacity: [0, 1], scale: [0.85, 1], duration: 250, delay: anime.stagger(30, {start: 200}), easing: 'easeOutCubic' });
-                }
-                if (el.classList.contains('skill-category')) {
-                    anime({ targets: el, opacity: [0, 1], translateY: [15, 0], duration: 350, easing: 'easeOutCubic' });
-                    anime({ targets: el.querySelectorAll('.skill-item'), opacity: [0, 1], scale: [0.92, 1], duration: 250, delay: anime.stagger(20, {start: 150}), easing: 'easeOutCubic' });
-                }
-                if (el.classList.contains('contact-item')) {
-                    anime({ targets: el, opacity: [0, 1], translateY: [10, 0], duration: 300, easing: 'easeOutCubic' });
-                }
-                if (el.classList.contains('made-btn')) {
-                    anime({ targets: el, opacity: [0, 1], translateY: [12, 0], duration: 350, easing: 'easeOutCubic' });
-                }
-                if (el.classList.contains('footer')) {
-                    anime({ targets: el, opacity: [0, 1], duration: 350, easing: 'easeOutCubic' });
-                }
-            }
-        });
-    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+  function playVideo(facade) {
+    var iframe = document.createElement('iframe');
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + facade.dataset.video + '?autoplay=1';
+    iframe.title = facade.dataset.title;
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allowFullscreen = true;
+    facade.replaceWith(iframe);
+    activeVideos.push({ iframe: iframe, facade: facade });
+    iframe.focus();
+  }
 
-    document.querySelectorAll('.section-title, .experience-card, .project-card, .skill-category, .contact-item, .made-btn, .footer').forEach(el => {
-        observer.observe(el);
+  function stopVideos() {
+    activeVideos.forEach(function (video) { video.iframe.replaceWith(video.facade); });
+    activeVideos = [];
+  }
+
+  document.querySelectorAll('.video-facade').forEach(function (facade) {
+    facade.addEventListener('click', function () { playVideo(facade); });
+  });
+
+  /* ---------- Project modals ---------- */
+  var openDialog = null;
+  var openerButton = null;
+
+  function lockScroll() {
+    var scrollbar = window.innerWidth - document.documentElement.clientWidth;
+    document.documentElement.classList.add('modal-open');
+    document.body.style.paddingRight = scrollbar ? scrollbar + 'px' : '';
+  }
+
+  function unlockScroll() {
+    document.documentElement.classList.remove('modal-open');
+    document.body.style.paddingRight = '';
+  }
+
+  function openModal(dialog, opener) {
+    if (openDialog) return;
+    stopVideos();
+    openDialog = dialog;
+    openerButton = opener;
+    lockScroll();
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+
+  function closeModal() {
+    if (!openDialog) return;
+    openDialog.close();
+  }
+
+  // Runs for every way a dialog can close, including the browser's own Esc handling.
+  function onDialogClosed() {
+    stopVideos();
+    unlockScroll();
+    openDialog = null;
+    if (openerButton) openerButton.focus();
+    openerButton = null;
+  }
+
+  function focusableIn(dialog) {
+    return Array.prototype.filter.call(
+      dialog.querySelectorAll('a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'),
+      function (el) { return el.offsetParent !== null; }
+    );
+  }
+
+  document.querySelectorAll('.project-card__open').forEach(function (button) {
+    button.addEventListener('click', function () {
+      openModal(document.getElementById(button.dataset.modal), button);
     });
-}
+  });
 
-function openModal(modalId) {
-    const modal = document.getElementById(modalId);
-    const mc = modal.querySelector('.modal-content');
-    modal.style.display = 'block';
-    document.body.style.overflow = 'hidden';
-    anime({ targets: modal, opacity: [0, 1], duration: 180, easing: 'easeOutQuad' });
-    anime({ targets: mc, opacity: [0, 1], scale: [0.95, 1], translateY: [15, 0], duration: 250, delay: 30, easing: 'easeOutCubic' });
-}
+  document.querySelectorAll('.modal').forEach(function (dialog) {
+    dialog.addEventListener('close', onDialogClosed);
 
-function closeModal(modalId) {
-    const modal = document.getElementById(modalId);
-    const mc = modal.querySelector('.modal-content');
-    anime({ targets: mc, opacity: [1, 0], scale: [1, 0.97], translateY: [0, 10], duration: 180, easing: 'easeInCubic' });
-    anime({ targets: modal, opacity: [1, 0], duration: 180, delay: 40, easing: 'easeInQuad', complete: function() { modal.style.display = 'none'; document.body.style.overflow = 'auto'; } });
-}
-
-let lastScrollState = false;
-window.addEventListener('scroll', () => {
-    const header = document.querySelector('.header');
-    const scrolled = window.scrollY > 100;
-    if (scrolled !== lastScrollState) {
-        header.style.backgroundColor = scrolled ? 'rgba(0, 0, 0, 0.95)' : 'rgba(0, 0, 0, 0.9)';
-        lastScrollState = scrolled;
-    }
-});
-
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            anime({ targets: [document.documentElement, document.body], scrollTop: target.getBoundingClientRect().top + window.pageYOffset - 80, duration: 400, easing: 'easeOutCubic' });
-        }
+    dialog.addEventListener('cancel', function (event) {
+      event.preventDefault();
+      closeModal();
     });
-});
 
-function toggleResume() {
-    const rc = document.getElementById('resumeContainer');
-    const btn = document.getElementById('resumeToggleBtn');
-    if (rc.style.display === 'none' || rc.style.display === '') {
-        rc.style.display = 'block';
-        anime({ targets: rc, opacity: [0, 1], translateY: [-10, 0], duration: 300, easing: 'easeOutCubic' });
-        btn.innerHTML = '<span style="display:flex;align-items:center;gap:10px;"><img src="../assets/images/logo.png" alt="AM Logo" style="width:2.5rem;height:auto;display:block;"/>Hide Resume</span>';
-        setTimeout(() => rc.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+    // The dialog element itself is the backdrop; the panel covers the rest.
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) closeModal();
+    });
+
+    dialog.querySelector('.modal__close').addEventListener('click', closeModal);
+
+    // Keep Tab inside the panel instead of letting it reach the browser's own UI.
+    dialog.addEventListener('keydown', function (event) {
+      if (event.key !== 'Tab') return;
+      var items = focusableIn(dialog);
+      if (!items.length) return;
+      var first = items[0];
+      var last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+  });
+
+  /* ---------- Resume viewer ---------- */
+  var resumeToggle = document.getElementById('resumeToggle');
+  var resumeViewer = document.getElementById('resumeViewer');
+
+  resumeToggle.addEventListener('click', function () {
+    var open = resumeToggle.getAttribute('aria-expanded') === 'true';
+    if (open) {
+      resumeViewer.hidden = true;
     } else {
-        anime({ targets: rc, opacity: [1, 0], translateY: [0, -10], duration: 250, easing: 'easeInCubic', complete: () => { rc.style.display = 'none'; } });
-        btn.innerHTML = '<span style="display:flex;align-items:center;gap:10px;"><img src="../assets/images/logo.png" alt="AM Logo" style="width:2.5rem;height:auto;display:block;"/>My Resume</span>';
+      var frame = resumeViewer.querySelector('iframe');
+      if (!frame.src) frame.src = frame.dataset.src;
+      resumeViewer.hidden = false;
+      resumeViewer.scrollIntoView({ block: 'center' });
     }
-}
+    resumeToggle.setAttribute('aria-expanded', String(!open));
+    resumeToggle.textContent = open ? 'Resume (PDF)' : 'Hide resume';
+  });
 
-window.onclick = function(event) {
-    if (event.target.classList.contains('modal')) closeModal(event.target.id);
-}
-document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape') {
-        const m = document.querySelector('.modal[style*="block"]');
-        if (m) closeModal(m.id);
+  /* ---------- Copy email ---------- */
+  var emailLink = document.getElementById('emailLink');
+  var emailStatus = document.getElementById('emailStatus');
+  var emailAddress = emailLink.textContent;
+  var emailTimer = null;
+
+  // navigator.clipboard only exists on secure origins, so plain http needs the fallback.
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
     }
-});
+    return legacyCopy(text);
+  }
 
-// Copy to clipboard with visual feedback
-function copyToClipboard(text, el) {
-    navigator.clipboard.writeText(text).then(() => {
-        const original = el.textContent;
-        el.textContent = 'Copied!';
-        el.style.color = '#57d364';
-        setTimeout(() => {
-            el.textContent = original;
-            el.style.color = '';
-        }, 1500);
-    }).catch(() => {
-        // Fallback
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        const original = el.textContent;
-        el.textContent = 'Copied!';
-        el.style.color = '#57d364';
-        setTimeout(() => {
-            el.textContent = original;
-            el.style.color = '';
-        }, 1500);
+  function legacyCopy(text) {
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      var copied = document.execCommand('copy');
+      area.remove();
+      if (copied) resolve(); else reject(new Error('copy failed'));
     });
-}
+  }
 
-// Copy link and open in new tab
-function copyAndOpen(path, el) {
-    const fullUrl = window.location.origin + '/' + path.replace('../', '');
-    navigator.clipboard.writeText(fullUrl).then(() => {
-        const original = el.textContent;
-        el.textContent = 'Copied & Opening...';
-        el.style.color = '#57d364';
-        window.open(path, '_blank');
-        setTimeout(() => {
-            el.textContent = original;
-            el.style.color = '';
-        }, 1500);
-    }).catch(() => {
-        window.open(path, '_blank');
+  emailLink.addEventListener('click', function (event) {
+    event.preventDefault();
+    copyText(emailAddress).then(function () {
+      emailLink.textContent = 'Copied!';
+      emailLink.classList.add('is-copied');
+      emailStatus.textContent = 'Email address copied';
+      clearTimeout(emailTimer);
+      emailTimer = setTimeout(function () {
+        emailLink.textContent = emailAddress;
+        emailLink.classList.remove('is-copied');
+        emailStatus.textContent = '';
+      }, 1500);
+    }).catch(function () {
+      // Copying isn't possible here, so fall back to the mail app.
+      window.location.href = emailLink.href;
     });
-}
+  });
+})();
