@@ -1,4 +1,4 @@
-// Site behavior: theme, theme toggle, hero photo, stars and the landing-to-portfolio collapse.
+// Site behavior: theme, theme toggle, hero photo, stars, the landing-to-portfolio morph and the header colors.
 // Section behavior follows in the second block.
 (function () {
   'use strict';
@@ -179,75 +179,303 @@
     if (!savedTheme()) applyTheme(systemLight.matches ? 'light' : 'dark');
   });
 
-  /* ---------- Landing collapse ---------- */
-  // The hero is sticky inside .hero-scroller. While the page scrolls from 0 to `span`, the hero
-  // stays pinned and shrinks from the landing height to the portfolio header height, so the
-  // sections rise flush with its bottom edge. Afterwards it scrolls away like a normal header.
-  var scroller = document.querySelector('.hero-scroller');
-  if (scroller) {
-    var hero = scroller.querySelector('.combo-hero');
-    var probe = scroller.querySelector('.svh-probe');
+  /* ---------- Landing and portfolio views ----------
+     The landing fills the screen and doesn't scroll. A click anywhere on it, apart from its real
+     links, morphs it into the portfolio: the photo shrinks into the header, the landing name glides
+     into the portfolio title and the sections rise in below. Nothing reloads. The URL gains
+     #portfolio, so Back (and the logo) morph back to the landing. */
+  var hero = document.querySelector('.combo-hero');
+  var nav = document.getElementById('siteNav');
+  if (hero && nav) {
+    var MORPH_MS = 850; // matches --morph-duration and --morph-ease in the CSS
+    var MORPH_EASE = 'cubic-bezier(.65, 0, .25, 1)';
     var landingLayer = hero.querySelector('.hero-layer--landing');
-    var portfolioLayer = hero.querySelector('.hero-layer--portfolio');
-    var intro = portfolioLayer.querySelector('.portfolio-intro');
-    var navSlot = portfolioLayer.querySelector('.site-nav-slot');
-    var landingHeight = 0;
-    var headerHeight = 0;
-    var span = 160;
-    var collapsed = null;
-    var ticking = false;
+    var landingName = hero.querySelector('.landing__name');
+    var introName = hero.querySelector('.portfolio-intro h1');
+    var morphing = false;
 
-    var measure = function () {
-      var svh = probe.offsetHeight;
-      landingHeight = Math.max(svh, 560);
-      // The portfolio header band, or taller if its text needs the room (narrow phones).
-      var band = Math.min(Math.max(460, svh * 0.78), 680);
-      var style = getComputedStyle(intro);
-      var content = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
-        (parseFloat(style.rowGap) || 0) * (intro.children.length - 1);
-      Array.prototype.forEach.call(intro.children, function (child) { content += child.offsetHeight; });
-      headerHeight = Math.ceil(Math.max(band, navSlot.offsetHeight + content));
-      // At least 160px of scroll for the cross-fade, even when there is little to collapse.
-      span = Math.max(landingHeight - headerHeight, 160);
-      scroller.style.setProperty('--scroller-h', span + headerHeight + 'px');
-      scroller.style.setProperty('--collapse-end', span + 'px');
-      update();
+    var inPortfolio = function () { return root.classList.contains('is-portfolio'); };
+    var hashWantsPortfolio = function () { return location.hash.length > 1 && location.hash !== '#top'; };
+
+    // Position (relative to the header) and font size, for gliding one name onto the other.
+    var place = function (el) {
+      var r = el.getBoundingClientRect();
+      var h = hero.getBoundingClientRect();
+      return { x: r.left - h.left, y: r.top - h.top, size: parseFloat(getComputedStyle(el).fontSize) };
     };
 
-    var update = function () {
-      var y = Math.max(0, window.scrollY);
-      var height = Math.max(headerHeight, span + headerHeight - y);
-      var progress = Math.min(1, y / span);
-      hero.style.setProperty('--hero-h', height + 'px');
-      hero.style.setProperty('--landing-h', Math.min(height, landingHeight) + 'px');
-      hero.style.setProperty('--p', progress.toFixed(4));
-      // Only one layer is interactive and exposed to assistive tech at a time.
-      var isCollapsed = progress >= 0.5;
-      if (isCollapsed !== collapsed) {
-        collapsed = isCollapsed;
-        landingLayer.inert = isCollapsed;
-        portfolioLayer.inert = !isCollapsed;
+    var glide = function (from, to) {
+      var a = place(from);
+      var b = place(to);
+      var timing = { duration: MORPH_MS, easing: MORPH_EASE };
+      return [
+        from.animate([
+          { transform: 'none' },
+          { transform: 'translate(' + (b.x - a.x) + 'px, ' + (b.y - a.y) + 'px) scale(' + b.size / a.size + ')' }
+        ], timing),
+        from.animate([{ opacity: 1 }, { opacity: 1, offset: .2 }, { opacity: 0, offset: .5 }, { opacity: 0 }], MORPH_MS),
+        to.animate([
+          { transform: 'translate(' + (a.x - b.x) + 'px, ' + (a.y - b.y) + 'px) scale(' + a.size / b.size + ')' },
+          { transform: 'none' }
+        ], timing),
+        to.animate([{ opacity: 0 }, { opacity: 0, offset: .42 }, { opacity: 1, offset: .72 }, { opacity: 1 }], MORPH_MS)
+      ];
+    };
+
+    var scrollToTop = function () {
+      return new Promise(function (resolve) {
+        if (window.scrollY < 1) { resolve(); return; }
+        window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+        var started = performance.now();
+        (function wait() {
+          if (window.scrollY < 1 || performance.now() - started > 1500) resolve();
+          else requestAnimationFrame(wait);
+        })();
+      });
+    };
+
+    var setView = function (portfolio) {
+      if (morphing || portfolio === inPortfolio()) return Promise.resolve();
+      var outgoing = portfolio ? landingLayer : hero.querySelector('.hero-layer--portfolio');
+      var focusFollows = outgoing.contains(document.activeElement) || nav.contains(document.activeElement);
+      var swap = function () {
+        root.classList.toggle('is-portfolio', portfolio);
+        root.classList.toggle('is-landing', !portfolio);
+        if (focusFollows) (portfolio ? introName : landingName).focus({ preventScroll: true });
+        updateNav();
+      };
+
+      if (reducedMotion.matches || !hero.animate) {
+        swap();
+        return Promise.resolve();
       }
+
+      morphing = true;
+      var fromHeight = hero.offsetHeight;
+      root.classList.add('is-morphing'); // both views laid out and visible while they cross
+      var names = portfolio ? glide(landingName, introName) : glide(introName, landingName);
+      swap();
+      var toHeight = hero.offsetHeight;
+      var animations = names.concat(hero.animate(
+        [{ height: fromHeight + 'px' }, { height: toHeight + 'px' }],
+        { duration: MORPH_MS, easing: MORPH_EASE }
+      ));
+      // A short landing (phone landscape) may have been scrolled; settle at the top with the morph.
+      if (portfolio && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      return Promise.all(animations.map(function (animation) { return animation.finished; })).then(function () {
+        root.classList.remove('is-morphing');
+        morphing = false;
+        updateNav();
+      });
     };
 
-    window.addEventListener('scroll', function () {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(function () { ticking = false; update(); });
-    }, { passive: true });
-    window.addEventListener('resize', measure);
-    if (document.fonts) document.fonts.ready.then(measure);
-    measure();
+    var openPortfolio = function () {
+      if (morphing || inPortfolio()) return;
+      history.pushState(null, '', '#portfolio');
+      setView(true);
+    };
 
-    // The scroller only has its final height now, so land on a deep-linked section again.
-    if (location.hash.length > 1) {
-      var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target) target.scrollIntoView({ behavior: 'instant' });
+    var openLanding = function () {
+      if (morphing || !inPortfolio()) return;
+      history.pushState(null, '', location.pathname + location.search);
+      scrollToTop().then(function () { setView(false); });
+    };
+
+    hero.addEventListener('click', function (event) {
+      if (inPortfolio() || !landingLayer.contains(event.target)) return;
+      var control = event.target.closest('a, button');
+      if (control && !control.hasAttribute('data-morph')) return; // Resume, LinkedIn, GitHub open as links
+      if (control) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+      } else if (String(window.getSelection())) {
+        return; // selecting text isn't a click to move on
+      }
+      openPortfolio();
+    });
+
+    nav.querySelector('.site-nav__home').addEventListener('click', function (event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      openLanding();
+    });
+
+    // Back and Forward: morph to whichever view the URL now asks for, then find the section.
+    window.addEventListener('popstate', function () {
+      var portfolio = hashWantsPortfolio();
+      if (portfolio === inPortfolio()) return;
+      var section = portfolio && location.hash !== '#portfolio' &&
+        document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      (portfolio ? setView(true) : scrollToTop().then(function () { return setView(false); })).then(function () {
+        if (section) section.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+      });
+    });
+
+    /* ---------- Header colors ----------
+       --over: 1 while the photo is behind the nav, 0 once the page is. --tone per group (and
+       --bar-tone for the glass): how light the text should be for the patch of photo behind it. */
+    var navTicking = false;
+    var compact = null;
+    var lastOver = null;
+    var toneGroups = ['.site-nav__home', '.site-nav__links', '.site-nav__toggle'].map(function (selector) {
+      return { el: nav.querySelector(selector), tone: null, cloud: null };
+    });
+
+    // A 64px-wide copy of the photo on screen, as relative luminance per pixel. Rebuilt whenever
+    // the photo changes (theme, orientation); the file is same-origin, so the canvas is readable.
+    var shade = null;
+    var linear = [];
+    for (var v = 0; v < 256; v++) {
+      var c = v / 255;
+      linear[v] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
     }
+
+    var readPhoto = function () {
+      var src = photo && photo.complete && photo.naturalWidth ? photo.currentSrc : null;
+      if (!src) return null;
+      if (shade && shade.src === src) return shade;
+      var cols = 64;
+      var rows = Math.max(8, Math.round(cols * photo.naturalHeight / photo.naturalWidth));
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = cols;
+        canvas.height = rows;
+        var context = canvas.getContext('2d', { willReadFrequently: true });
+        context.drawImage(photo, 0, 0, cols, rows);
+        var px = context.getImageData(0, 0, cols, rows).data;
+        var lum = new Float32Array(cols * rows);
+        for (var i = 0; i < lum.length; i++) {
+          lum[i] = 0.2126 * linear[px[i * 4]] + 0.7152 * linear[px[i * 4 + 1]] + 0.0722 * linear[px[i * 4 + 2]];
+        }
+        shade = { src: src, cols: cols, rows: rows, lum: lum };
+      } catch (e) {
+        shade = null;
+      }
+      return shade;
+    };
+
+    // Luminance of every sampled photo pixel behind a box on screen, following object-fit: cover
+    // and the header's object-position. Null when none of the photo is behind it.
+    var photoBehind = function (box, heroBox, map) {
+      var top = Math.max(box.top, heroBox.top);
+      var bottom = Math.min(box.bottom, heroBox.bottom);
+      if (bottom <= top || box.right <= box.left) return null;
+      var nw = photo.naturalWidth;
+      var nh = photo.naturalHeight;
+      var scale = Math.max(heroBox.width / nw, heroBox.height / nh);
+      var heroStyle = getComputedStyle(hero);
+      var posA = parseFloat(heroStyle.getPropertyValue('--pos-a')) / 100;
+      var posB = parseFloat(heroStyle.getPropertyValue('--pos-b')) / 100;
+      var p = parseFloat(heroStyle.getPropertyValue('--p')) || 0;
+      var offsetX = (heroBox.width - nw * scale) / 2;
+      var offsetY = (heroBox.height - nh * scale) * (posA + (posB - posA) * p);
+      var col = function (x) { return Math.min(map.cols - 1, Math.max(0, Math.floor((x - heroBox.left - offsetX) / scale / nw * map.cols))); };
+      var row = function (y) { return Math.min(map.rows - 1, Math.max(0, Math.floor((y - heroBox.top - offsetY) / scale / nh * map.rows))); };
+      var values = [];
+      for (var r = row(top), r1 = row(bottom); r <= r1; r++) {
+        for (var k = col(box.left), k1 = col(box.right); k <= k1; k++) values.push(map.lum[r * map.cols + k]);
+      }
+      return values;
+    };
+
+    // Light or dark text, never a blend (a mid-gray reads on nothing). Each candidate is scored
+    // by its contrast against the worst 10% of the photo behind it; the current one keeps its
+    // place unless the other is clearly better, so a patch on the edge doesn't flicker.
+    var LIGHT_TEXT = 0.83; // relative luminance of #E6ECEE
+    var DARK_TEXT = 0.013; // #13201F
+    var toneFor = function (values, current) {
+      values.sort(function (x, y) { return x - y; });
+      var darkest = values[Math.floor(values.length * 0.1)];
+      var brightest = values[Math.ceil(values.length * 0.9) - 1];
+      var light = (LIGHT_TEXT + 0.05) / (brightest + 0.05);
+      var dark = (darkest + 0.05) / (DARK_TEXT + 0.05);
+      if (current === '1' && light * 1.15 > dark) return '1';
+      if (current === '0' && dark * 1.15 > light) return '0';
+      return light >= dark ? '1' : '0';
+    };
+
+    // How strong a cloud behind the text has to be for about 5:1 against the worst 10% of the
+    // photo (values already sorted by toneFor). The cloud's middle, where the text sits, is
+    // roughly 70% opaque.
+    var cloudFor = function (values, tone) {
+      var need;
+      if (tone === '1') {
+        var brightest = values[Math.ceil(values.length * 0.9) - 1];
+        need = brightest > 0.126 ? 1 - 0.126 / brightest : 0;
+      } else {
+        var darkest = values[Math.floor(values.length * 0.1)];
+        need = darkest < 0.265 ? (0.265 - darkest) / (1 - darkest) : 0;
+      }
+      return Math.min(1, need / 0.7).toFixed(2);
+    };
+
+    var updateTones = function () {
+      var map = readPhoto();
+      if (!map) return;
+      var heroBox = hero.getBoundingClientRect();
+      var navBox = nav.getBoundingClientRect();
+      var sum = 0;
+      var count = 0;
+      toneGroups.forEach(function (group) {
+        if (!group.el || !group.el.getClientRects().length) return;
+        var r = group.el.getBoundingClientRect();
+        // The group's own width, the nav bar's height: the glow reaches a little past the text.
+        var values = photoBehind({ left: r.left - 8, right: r.right + 8, top: navBox.top + 4, bottom: navBox.bottom - 4 }, heroBox, map);
+        if (!values) return;
+        var tone = toneFor(values, group.tone);
+        sum += +tone;
+        count++;
+        if (tone !== group.tone) {
+          group.tone = tone;
+          group.el.style.setProperty('--tone', tone);
+        }
+        var cloud = cloudFor(values, tone);
+        if (cloud !== group.cloud) {
+          group.cloud = cloud;
+          group.el.style.setProperty('--cloud', cloud);
+        }
+      });
+      // The glass behind the bar takes the average, tinting dark under light text and light under dark.
+      if (count) nav.style.setProperty('--bar-tone', (sum / count).toFixed(2));
+    };
+
+    var updateNav = function () {
+      navTicking = false;
+      if (!inPortfolio()) return;
+      var isCompact = window.scrollY > 24;
+      if (isCompact !== compact) {
+        compact = isCompact;
+        nav.classList.toggle('is-compact', isCompact);
+      }
+      // Flip once the photo's edge passes the middle of the nav; the CSS fades the change.
+      var box = nav.getBoundingClientRect();
+      var photoBottom = hero.getBoundingClientRect().bottom;
+      var over = photoBottom - box.top > box.height / 2 ? '1' : '0';
+      if (over !== lastOver) {
+        lastOver = over;
+        nav.style.setProperty('--over', over);
+      }
+      updateTones();
+    };
+
+    var queueNav = function () {
+      if (navTicking) return;
+      navTicking = true;
+      requestAnimationFrame(updateNav);
+    };
+
+    window.addEventListener('scroll', queueNav, { passive: true });
+    window.addEventListener('resize', queueNav);
+    nav.addEventListener('transitionend', function (event) {
+      if (event.target === nav) queueNav(); // the compact padding changes the nav's height
+    });
+    if (photo) photo.addEventListener('load', queueNav); // a new photo for the theme or orientation
+    updateNav();
   }
 })();
 
-// Portfolio sections: sticky nav, phone menu, project modals, video facades,
+// Portfolio sections: phone menu, project modals, video facades,
 // resume viewer and the copy-email link.
 (function () {
   'use strict';
@@ -313,17 +541,7 @@
     });
   }
 
-  /* ---------- Sticky nav ---------- */
-  var hero = document.querySelector('.combo-hero');
   var nav = document.getElementById('siteNav');
-
-  new IntersectionObserver(function (entries) {
-    var stuck = !entries[0].isIntersecting;
-    nav.classList.toggle('is-stuck', stuck);
-    if (stuck && motion) {
-      nav.animate([{ transform: 'translateY(-100%)' }, { transform: 'none' }], { duration: 200, easing: EASE_OUT_CUBIC });
-    }
-  }).observe(hero);
 
   /* ---------- Phone menu ---------- */
   var navToggle = document.getElementById('navToggle');

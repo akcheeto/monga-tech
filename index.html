@@ -34,6 +34,8 @@
       root.dataset.theme = saved === 'light' || saved === 'dark' ? saved
         : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       if (matchMedia('(prefers-reduced-motion: no-preference)').matches) root.classList.add('motion');
+      // The full-screen landing, or the portfolio for any link into the page (#portfolio, #projects…)
+      root.classList.add(location.hash.length > 1 && location.hash !== '#top' ? 'is-portfolio' : 'is-landing');
       // <source media> can't see data-theme, so theme-specific sources get their media rewritten.
       window.themeMedia = function (scope) {
         scope.querySelectorAll('source[data-theme]').forEach(function (source) {
@@ -46,96 +48,92 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-  <div class="hero-scroller" id="top">
-    <div class="svh-probe" aria-hidden="true"></div>
-    <header class="hero combo-hero">
-      <picture class="hero__photo">
-        <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" data-theme="light" data-media="(orientation: portrait) and (max-width: 900px)" type="image/avif" srcset="assets/hero/alps-portrait-800.avif 800w" sizes="100vw" width="800" height="1600">
-        <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" data-theme="light" data-media="(orientation: portrait) and (max-width: 900px)" srcset="assets/hero/alps-portrait-800.jpg 800w" sizes="100vw" width="800" height="1600">
-        <source media="(prefers-color-scheme: light)" data-theme="light" type="image/avif" srcset="assets/hero/alps-1280.avif 1280w, assets/hero/alps-2000.avif 2000w" sizes="100vw" width="2000" height="1250">
-        <source media="(prefers-color-scheme: light)" data-theme="light" srcset="assets/hero/alps-1280.jpg 1280w, assets/hero/alps-2000.jpg 2000w" sizes="100vw" width="2000" height="1250">
-        <source media="(orientation: portrait) and (max-width: 900px)" type="image/avif" srcset="assets/hero/yosemite-portrait-800.avif 800w, assets/hero/yosemite-portrait-1200.avif 1200w" sizes="100vw" width="1200" height="2400">
-        <source media="(orientation: portrait) and (max-width: 900px)" srcset="assets/hero/yosemite-portrait-800.jpg 800w, assets/hero/yosemite-portrait-1200.jpg 1200w" sizes="100vw" width="1200" height="2400">
-        <source type="image/avif" srcset="assets/hero/yosemite-1600.avif 1600w, assets/hero/yosemite-2560.avif 2560w" sizes="100vw" width="2560" height="1597">
-        <img src="assets/hero/yosemite-1600.jpg" srcset="assets/hero/yosemite-1600.jpg 1600w, assets/hero/yosemite-2560.jpg 2560w" sizes="100vw" width="2560" height="1597" fetchpriority="high" alt="The Milky Way over Yosemite Valley, with El Capitan, Half Dome and Bridalveil Fall above the forest" data-alt-light="Storm clouds over limestone peaks, a sunlit alpine meadow and pine forest">
-      </picture>
-      <script>themeMedia(document.currentScript.previousElementSibling);</script>
+  <nav class="site-nav" id="siteNav" aria-label="Sections">
+    <div class="container site-nav__inner">
+      <a class="site-nav__home" href="#top" aria-label="Akshit Monga, back to the start">
+        <img src="assets/logos/ak-logo.png" width="56" height="56" alt="">
+        <span class="site-nav__name">Akshit Monga</span>
+      </a>
+      <button class="site-nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <ul class="site-nav__links" id="navMenu">
+        <li><a class="nav-link" href="#experience">Experience</a></li>
+        <li><a class="nav-link" href="#projects">Projects</a></li>
+        <li><a class="nav-link" href="#skills">Skills</a></li>
+        <li><a class="nav-link" href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
 
-      <div class="hero__stars" aria-hidden="true"></div>
+  <header class="hero combo-hero" id="top">
+    <picture class="hero__photo">
+      <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" data-theme="light" data-media="(orientation: portrait) and (max-width: 900px)" type="image/avif" srcset="assets/hero/alps-portrait-800.avif 800w" sizes="100vw" width="800" height="1600">
+      <source media="(prefers-color-scheme: light) and (orientation: portrait) and (max-width: 900px)" data-theme="light" data-media="(orientation: portrait) and (max-width: 900px)" srcset="assets/hero/alps-portrait-800.jpg 800w" sizes="100vw" width="800" height="1600">
+      <source media="(prefers-color-scheme: light)" data-theme="light" type="image/avif" srcset="assets/hero/alps-1280.avif 1280w, assets/hero/alps-2000.avif 2000w" sizes="100vw" width="2000" height="1250">
+      <source media="(prefers-color-scheme: light)" data-theme="light" srcset="assets/hero/alps-1280.jpg 1280w, assets/hero/alps-2000.jpg 2000w" sizes="100vw" width="2000" height="1250">
+      <source media="(orientation: portrait) and (max-width: 900px)" type="image/avif" srcset="assets/hero/yosemite-portrait-800.avif 800w, assets/hero/yosemite-portrait-1200.avif 1200w" sizes="100vw" width="1200" height="2400">
+      <source media="(orientation: portrait) and (max-width: 900px)" srcset="assets/hero/yosemite-portrait-800.jpg 800w, assets/hero/yosemite-portrait-1200.jpg 1200w" sizes="100vw" width="1200" height="2400">
+      <source type="image/avif" srcset="assets/hero/yosemite-1600.avif 1600w, assets/hero/yosemite-2560.avif 2560w" sizes="100vw" width="2560" height="1597">
+      <img src="assets/hero/yosemite-1600.jpg" srcset="assets/hero/yosemite-1600.jpg 1600w, assets/hero/yosemite-2560.jpg 2560w" sizes="100vw" width="2560" height="1597" fetchpriority="high" alt="The Milky Way over Yosemite Valley, with El Capitan, Half Dome and Bridalveil Fall above the forest" data-alt-light="Storm clouds over limestone peaks, a sunlit alpine meadow and pine forest">
+    </picture>
+    <script>themeMedia(document.currentScript.previousElementSibling);</script>
 
-      <div class="hero-layer hero-layer--landing">
-        <div class="landing-clouds" aria-hidden="true">
-          <div class="text-cloud text-cloud--light text-cloud--name"></div>
-          <div class="text-cloud text-cloud--light text-cloud--nav"></div>
-          <div class="text-cloud text-cloud--body"></div>
-        </div>
+    <div class="hero__stars" aria-hidden="true"></div>
 
-        <div class="landing container">
-          <div class="landing__top">
-            <h1 class="landing__name photo-text photo-text-dark"><span>Akshit</span> <span>Monga</span></h1>
-            <nav class="landing-nav photo-text photo-text-dark" aria-label="Main">
-              <ul>
-                <li class="desktop-only"><a class="nav-link" href="#portfolio">Portfolio</a></li>
-                <li><a class="nav-link" href="assets/docs/resume.pdf" target="_blank" rel="noopener">Resume</a></li>
-                <li class="desktop-only"><a class="nav-link" href="https://www.linkedin.com/in/ak-creates/" target="_blank" rel="noopener">LinkedIn</a></li>
-                <li class="desktop-only"><a class="nav-link" href="https://github.com/akcheeto" target="_blank" rel="noopener">GitHub</a></li>
-              </ul>
-            </nav>
-          </div>
-
-          <div class="landing__bottom photo-text">
-            <div class="landing__text">
-              <p class="landing__desc">Biomedical engineer. I build hardware and software for medical devices, and I'm working toward brain–computer interfaces.</p>
-              <div class="landing__actions">
-                <a class="btn-primary" href="#portfolio">See my work</a>
-                <a class="photo-link" href="assets/docs/resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
-              </div>
-            </div>
-            <p class="landing__caption">
-              <span class="only-dark">Yosemite Valley from Tunnel View. Photo by ferrantraite</span>
-              <span class="only-light">Alpstein Mountains, Switzerland</span>
-            </p>
-          </div>
-        </div>
+    <div class="hero-layer hero-layer--landing">
+      <div class="landing-clouds" aria-hidden="true">
+        <div class="text-cloud text-cloud--light text-cloud--name"></div>
+        <div class="text-cloud text-cloud--light text-cloud--nav"></div>
+        <div class="text-cloud text-cloud--body"></div>
       </div>
 
-      <div class="hero-layer hero-layer--portfolio" inert>
-        <div class="site-nav-slot">
-          <nav class="site-nav photo-text" id="siteNav" aria-label="Sections">
-            <div class="container site-nav__inner">
-              <a class="site-nav__home" href="#top" aria-label="Akshit Monga, back to the top">
-                <img src="assets/logos/ak-logo.png" width="56" height="56" alt="">
-                <span class="site-nav__name">Akshit Monga</span>
-              </a>
-              <button class="site-nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Menu">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              </button>
-              <ul class="site-nav__links" id="navMenu">
-                <li><a class="nav-link" href="#experience">Experience</a></li>
-                <li><a class="nav-link" href="#projects">Projects</a></li>
-                <li><a class="nav-link" href="#skills">Skills</a></li>
-                <li><a class="nav-link" href="#contact">Contact</a></li>
-              </ul>
-            </div>
+      <div class="landing container">
+        <div class="landing__top">
+          <h1 class="landing__name photo-text photo-text-dark" tabindex="-1"><span>Akshit</span> <span>Monga</span></h1>
+          <nav class="landing-nav photo-text photo-text-dark" aria-label="Main">
+            <ul>
+              <li class="desktop-only"><a class="nav-link" href="#experience" data-morph>Portfolio</a></li>
+              <li><a class="nav-link" href="assets/docs/resume.pdf" target="_blank" rel="noopener">Resume</a></li>
+              <li class="desktop-only"><a class="nav-link" href="https://www.linkedin.com/in/ak-creates/" target="_blank" rel="noopener">LinkedIn</a></li>
+              <li class="desktop-only"><a class="nav-link" href="https://github.com/akcheeto" target="_blank" rel="noopener">GitHub</a></li>
+            </ul>
           </nav>
         </div>
 
-        <div class="portfolio-intro container photo-text">
-          <h1>Akshit Monga</h1>
-          <p class="portfolio-intro__text">Biomedical engineering graduate and robot operator at Physical Intelligence, applying to Electrical and Computer Engineering master's programs for Fall 2027. I combine hardware and software to change how people use medical devices, and I'm most interested in brain–computer interfaces.</p>
-          <div class="portfolio-intro__actions">
-            <button class="btn-primary" id="resumeToggle" type="button" aria-expanded="false" aria-controls="resumeViewer">Resume (PDF)</button>
-            <a class="photo-link" href="https://www.linkedin.com/in/ak-creates/" target="_blank" rel="noopener">LinkedIn</a>
-            <a class="photo-link" href="https://github.com/akcheeto" target="_blank" rel="noopener">GitHub</a>
-            <a class="photo-link" href="#contact">Email</a>
+        <div class="landing__bottom photo-text">
+          <div class="landing__text">
+            <p class="landing__desc">Biomedical engineer. I build hardware and software for medical devices, and I'm working toward brain–computer interfaces.</p>
+            <div class="landing__actions">
+              <a class="btn-primary" href="#experience" data-morph>See my work</a>
+              <a class="photo-link" href="assets/docs/resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+            </div>
           </div>
+          <p class="landing__caption">
+            <span class="only-dark">Yosemite Valley from Tunnel View. Photo by ferrantraite</span>
+            <span class="only-light">Alpstein Mountains, Switzerland</span>
+          </p>
         </div>
       </div>
+    </div>
 
-      <div class="grain" aria-hidden="true"></div>
-    </header>
-    <span class="collapse-anchor" id="portfolio" aria-hidden="true"></span>
-  </div>
+    <div class="hero-layer hero-layer--portfolio">
+      <div class="site-nav-slot"></div><!-- room for the fixed nav -->
+
+      <div class="portfolio-intro container photo-text">
+        <h1 tabindex="-1">Akshit Monga</h1>
+        <p class="portfolio-intro__text">Biomedical engineering graduate and robot operator at Physical Intelligence, applying to Electrical and Computer Engineering master's programs for Fall 2027. I combine hardware and software to change how people use medical devices, and I'm most interested in brain–computer interfaces.</p>
+        <div class="portfolio-intro__actions">
+          <button class="btn-primary" id="resumeToggle" type="button" aria-expanded="false" aria-controls="resumeViewer">Resume (PDF)</button>
+          <a class="photo-link" href="https://www.linkedin.com/in/ak-creates/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="photo-link" href="https://github.com/akcheeto" target="_blank" rel="noopener">GitHub</a>
+          <a class="photo-link" href="#contact">Email</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="grain" aria-hidden="true"></div>
+  </header>
 
   <main class="container">
     <div class="resume-viewer" id="resumeViewer" hidden>
