@@ -20,7 +20,7 @@ Hosting notes
 - Serve the repo root as the site root, with gzip (or brotli) for HTML, CSS and JS.
 - 404.html is the not-found page; point the server at it (nginx: error_page 404 /404.html;).
 - projects/<name>/ are the share links for each project: they carry that project's link
-  preview and send people on to the project's card.
+  preview and send people on to the home page, which opens that project.
 - portfolio/ redirects the old /portfolio/ address to the portfolio view.
 
 Feedback is welcome: open an issue or reach out directly.

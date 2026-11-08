@@ -1124,7 +1124,8 @@ function scrollPage(target) {
     });
   }
 
-  function openProject(dialog, opener, fromHistory) {
+  // quiet: open without the unfold (a project arrived at by its link, not by a click)
+  function openProject(dialog, opener, fromHistory, quiet) {
     if (openView) {
       // Folding away and asked back: turn around from where it is.
       if (openView.dialog === dialog && openView.closing) {
@@ -1147,13 +1148,19 @@ function scrollPage(target) {
     dialog.show();
     dialog.scrollTop = 0;
     dialog.querySelector('.project-view__back').focus({ preventScroll: true });
-    // The address bar shows the project's share link, which has its own link preview.
-    if (!fromHistory && card) history.pushState({ project: dialog.id }, '', '/projects/' + card.id + '/');
+    // The address bar shows the project's share link, which has its own link preview. Arriving
+    // by that link, it takes over the current entry (browsers skip entries a page adds on load),
+    // so Back leaves for wherever the link was clicked.
+    if (!fromHistory && card) {
+      var share = '/projects/' + card.id + '/';
+      if (quiet) history.replaceState({ project: dialog.id, landed: true }, '', share);
+      else history.pushState({ project: dialog.id }, '', share);
+    }
 
     var view = openView = { dialog: dialog, card: card, opener: opener, closing: false, afterClose: null };
     var glide = { duration: GLIDE.ms, easing: GLIDE.ease, fill: 'both' };
     var snap = { duration: SNAP.ms, easing: SNAP.ease, fill: 'both' };
-    if (motion && card) {
+    if (motion && card && !quiet) {
       ghost.hidden = false;
       view.animations = [
         ghost.animate([
@@ -1199,9 +1206,14 @@ function scrollPage(target) {
     if (!openView || openView.closing) return;
     var view = openView;
     // Opened from this page: step back through history, and popstate closes it from there.
+    // Arrived at by its link: there's nothing to step back to on this site, so the address
+    // just becomes the portfolio's (a reload then stays on the page).
     if (fromHistory !== true && history.state && history.state.project === view.dialog.id) {
-      history.back();
-      return;
+      if (!history.state.landed) {
+        history.back();
+        return;
+      }
+      history.replaceState(null, '', '/#portfolio');
     }
     view.closing = true;
     var running = view.animations.some(function (animation) { return animation.playState === 'running'; });
@@ -1250,6 +1262,15 @@ function scrollPage(target) {
   });
 
   scrim.addEventListener('click', function () { closeProject(); });
+
+  // A project's link (/projects/<name>/, which sends people on to /#<name>) opens that project.
+  // Closing it shows the project's card on the portfolio.
+  var linkedCard = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (linkedCard && linkedCard.classList.contains('project-card')) {
+    var linkedOpener = linkedCard.querySelector('.project-card__open');
+    linkedCard.scrollIntoView({ behavior: 'instant', block: 'start' }); // closing reveals its card
+    openProject(document.getElementById(linkedOpener.dataset.project), linkedOpener, false, true);
+  }
 
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && openView && !openView.closing) {
