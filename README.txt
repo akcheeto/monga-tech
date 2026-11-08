@@ -1,23 +1,28 @@
-monga.tech-v3
+monga.tech
 
-Hi. Welcome to the repo for personal portfolio and website, monga.tech.
+The code for my portfolio and website, monga.tech: experience, projects (medical devices,
+prosthetics, CAD, AI tools) and how to reach me.
 
-This repo contains the code powering my website, where I showcase my projects, CAD modeling, prosthetics, and other cool tech explorations.
+Tech stack
+Plain HTML, CSS and JavaScript, no build step. Self-hosted JetBrains Mono, AVIF/JPEG photos,
+and Lenis (MIT, in assets/vendor/lenis) for smooth wheel scrolling on desktop.
 
-Tech Stack
-HTML, CSS, JS, anime.js and three.js
-WebGL for interactive 3D model rendering
+Run it locally
+The site uses root-relative paths (/assets/...), so serve the repo folder as the web root:
 
+  git clone https://github.com/akcheeto/monga-tech.git
+  cd monga-tech
+  python3 -m http.server 8080
 
-Want to run or play around with this locally?
+then open http://localhost:8080. Opening index.html straight from the disk won't load the assets.
 
-git clone https://github.com/akcheeto/monga.tech.git
-cd monga.tech-v3
-open index.html with live server
+Hosting notes
+- Serve the repo root as the site root, with gzip (or brotli) for HTML, CSS and JS.
+- 404.html is the not-found page; point the server at it (nginx: error_page 404 /404.html;).
+- projects/<name>/ are the share links for each project: they carry that project's link
+  preview and send people on to the project's card.
+- portfolio/ redirects the old /portfolio/ address to the portfolio view.
 
-Or use your preferred local web server setup to test out changes
+Feedback is welcome: open an issue or reach out directly.
 
-I'm always open to feedback and improvements. If you see anything that could be done better or just want to chat about tech, feel free to open an issue or connect with me directly!
-
-Regards,
 AK
