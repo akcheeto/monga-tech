@@ -32,12 +32,59 @@ var smoothScroll = window.smoothScroll = null;
     script.onload = function () {
       smoothScroll = window.smoothScroll = new window.Lenis({ autoRaf: true, lerp: 0.12, smoothWheel: true, syncTouch: false });
       if (document.documentElement.classList.contains('view-open')) smoothScroll.stop();
+      var snapScript = document.createElement('script');
+      snapScript.src = '/assets/vendor/lenis/lenis-snap.min.js';
+      snapScript.onload = function () { window.cardSnap = centreCards(smoothScroll); };
+      document.head.appendChild(snapScript);
     };
     document.head.appendChild(script);
   };
   if (document.readyState === 'complete') start();
   else window.addEventListener('load', start);
 })();
+
+// When scrolling settles near an experience or project card, Lenis glides it to the middle of
+// the space under the header (Lenis Snap, "proximity": only within a quarter of the window of a
+// card's centre, so the sections without cards scroll freely). Cards taller than that space
+// aren't snap points, so they can be read top to bottom.
+function centreCards(lenis) {
+  if (!window.Snap) return null;
+  var w = 2 * Math.PI / 0.45; // the Glide spring: 0.45s, no bounce
+  var snap = new window.Snap(lenis, {
+    type: 'proximity',
+    distanceThreshold: '25%',
+    debounce: 220,
+    duration: 0.66,
+    easing: function (t) { var s = t * 0.66; return Math.min(1, 1 - Math.exp(-w * s) * (1 + w * s)); }
+  });
+  var removers = [];
+  var place = function () {
+    removers.forEach(function (remove) { remove(); });
+    removers = [];
+    if (!document.documentElement.classList.contains('is-portfolio')) return;
+    var header = 56; // the compact header
+    var room = window.innerHeight - header;
+    var seen = {};
+    document.querySelectorAll('.exp-card, .project-card').forEach(function (card) {
+      var r = card.getBoundingClientRect();
+      if (!r.height || r.height > room - 16) return;
+      var value = Math.max(0, Math.round(r.top + window.scrollY + r.height / 2 - (header + room / 2)));
+      if (seen[value]) return; // two project cards on one row share a centre
+      seen[value] = true;
+      removers.push(snap.add(value));
+    });
+  };
+  var queued = false;
+  var queue = function () {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; place(); });
+  };
+  window.addEventListener('resize', queue);
+  if ('ResizeObserver' in window) new ResizeObserver(queue).observe(document.querySelector('main'));
+  place();
+  return snap;
+}
 
 // Scroll the page to a y position or an element (respecting its scroll-margin-top), smoothly,
 // through Lenis when it's running. Resolves when it gets there (or after 1.5s at most).
@@ -738,6 +785,7 @@ function scrollPage(target) {
   var motion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
   var SNAP = spring('snap');
   var GLIDE = spring('glide');
+  var BURST = spring('burst');
 
   /* ---------- Scroll reveals: once per element ----------
      Movement on Glide, the fade on Snap, as the principles ask. */
@@ -848,13 +896,17 @@ function scrollPage(target) {
   });
 
   /* ---------- Project views ----------
-     A project opens into its own full-page view. The card unfolds into it (Unfold): the view is
-     clipped to the card's box and opens out to the whole window while its content fades in, and
-     closing folds it back into the card on the same spring. Each project has a link, its card's
-     id: opening a project puts that link in the address bar (a history entry, so Back closes it),
-     and loading the link lands on the card. A close asked for mid-unfold turns it around. */
-  var UNFOLD = spring('unfold');
-  var openView = null; // { dialog, opener, animations, closing }
+     A project opens as a sheet under the sticky header. A plain ghost shape (the sheet's color,
+     rounded the whole way) unfolds from the card into the sheet on Glide while the card fades into
+     it, and the sheet's content fades in as it lands. Closing folds the ghost back into the card,
+     and the card's photo and text fade back in as it arrives. The header stays usable: a tab or
+     the logo closes the project and then goes there. Each project has a link, /projects/<name>/,
+     shown while it's open (Back closes it); loading that link lands on the card. Asked to close
+     mid-open (or reopen mid-close), it turns around from where it is. */
+  var scrim = document.querySelector('.project-scrim');
+  var ghost = document.querySelector('.project-ghost');
+  var behind = ['main', '.site-footer', '.combo-hero'].map(function (s) { return document.querySelector(s); });
+  var openView = null; // { dialog, card, opener, animations, closing, afterClose }
 
   function lockScroll() {
     var scrollbar = window.innerWidth - document.documentElement.clientWidth;
@@ -872,60 +924,97 @@ function scrollPage(target) {
     return opener && opener.closest('.project-card');
   }
 
-  // The card's box as a clip on the full-window view
-  function cardClip(card) {
+  // Shapes as clips on the full-window ghost: the card's box, and the sheet's
+  function cardShape(card) {
     var r = card.getBoundingClientRect();
     return 'inset(' + r.top + 'px ' + (window.innerWidth - r.right) + 'px ' +
       (window.innerHeight - r.bottom) + 'px ' + r.left + 'px round 16px)';
   }
 
-  function unfold(dialog, card) {
-    var body = dialog.querySelectorAll('.project-view__bar, .project-view__body');
-    var timing = { duration: UNFOLD.ms, easing: UNFOLD.ease };
-    if (!motion || !card) {
-      // Reduced motion: no unfolding, the view fades in on Snap
-      return [dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SNAP.ms, easing: SNAP.ease })];
-    }
-    var animations = [dialog.animate([{ clipPath: cardClip(card) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], timing)];
-    // Content fades in once the view has opened out a quarter of the way (offsets are spring progress)
-    Array.prototype.forEach.call(body, function (part) {
-      animations.push(part.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 0, offset: .25 }, { opacity: 1, transform: 'none' }], timing));
-    });
-    return animations;
+  function sheetShape(dialog) {
+    var r = dialog.getBoundingClientRect();
+    return 'inset(' + r.top + 'px ' + (window.innerWidth - r.right) + 'px 0px ' + r.left + 'px round 20px 20px 0px 0px)';
   }
 
-  // Closing: the same spring, folding the view back into the card while its content fades (Snap).
-  function fold(dialog, card) {
-    var body = dialog.querySelectorAll('.project-view__bar, .project-view__body');
-    var keep = { duration: UNFOLD.ms, easing: UNFOLD.ease, fill: 'forwards' };
-    if (!motion || !card) {
-      return [dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SNAP.ms, easing: SNAP.ease, fill: 'forwards' })];
-    }
-    var animations = [dialog.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: cardClip(card) }], keep)];
-    Array.prototype.forEach.call(body, function (part) {
-      animations.push(part.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SNAP.ms, easing: SNAP.ease, fill: 'forwards' }));
+  // Images in a project are fetched and decoded when its card is approached, so opening it
+  // doesn't stall on them.
+  function warmProject(dialog) {
+    if (!dialog || dialog.dataset.warm) return;
+    dialog.dataset.warm = '1';
+    dialog.querySelectorAll('img').forEach(function (img) {
+      img.loading = 'eager';
+      if (img.decode) img.decode().catch(function () {});
     });
-    return animations;
   }
 
   function openProject(dialog, opener, fromHistory) {
     if (openView) {
-      // Asked to reopen the one that's folding away: turn it around.
+      // Folding away and asked back: turn around from where it is.
       if (openView.dialog === dialog && openView.closing) {
-        openView.closing = false;
-        openView.animations.forEach(function (animation) { animation.reverse(); });
+        var back = openView;
+        back.closing = false;
+        back.animations.forEach(function (animation) { animation.reverse(); });
+        Promise.all(back.animations.map(function (a) { return a.finished; })).then(function () {
+          if (openView === back && !back.closing) {
+            dialog.classList.remove('is-folding');
+            ghost.hidden = true;
+          }
+        });
       }
       return;
     }
     stopVideos();
-    lockScroll();
-    dialog.showModal();
-    dialog.scrollTop = 0;
+    warmProject(dialog);
     var card = cardFor(dialog);
+    lockScroll();
+    if (smoothScroll) smoothScroll.stop();
+    behind.forEach(function (el) { if (el) el.inert = true; });
+    scrim.hidden = false;
+    dialog.show();
+    dialog.scrollTop = 0;
+    dialog.querySelector('.project-view__back').focus({ preventScroll: true });
     // The address bar shows the project's share link, which has its own link preview.
     if (!fromHistory && card) history.pushState({ project: dialog.id }, '', '/projects/' + card.id + '/');
-    if (smoothScroll) smoothScroll.stop();
-    openView = { dialog: dialog, opener: opener, closing: false, animations: unfold(dialog, card) };
+
+    var view = openView = { dialog: dialog, card: card, opener: opener, closing: false, afterClose: null };
+    var glide = { duration: GLIDE.ms, easing: GLIDE.ease, fill: 'both' };
+    var snap = { duration: SNAP.ms, easing: SNAP.ease, fill: 'both' };
+    if (motion && card) {
+      ghost.hidden = false;
+      view.animations = [
+        ghost.animate([{ clipPath: cardShape(card), opacity: 0 }, { opacity: 1, offset: .2 }, { clipPath: sheetShape(dialog), opacity: 1 }], glide),
+        card.animate([{ opacity: 1 }, { opacity: 0 }], snap),
+        scrim.animate([{ opacity: 0 }, { opacity: 1 }], snap),
+        // The sheet and its content come in once the ghost has all but filled it (offsets are
+        // spring progress), so nothing shows outside the shape as it grows.
+        dialog.animate([{ opacity: 0 }, { opacity: 0, offset: .75 }, { opacity: 1 }], glide),
+        dialog.querySelector('.project-view__body').animate([{ transform: 'translateY(12px)' }, { transform: 'translateY(12px)', offset: .75 }, { transform: 'none' }], glide)
+      ];
+    } else {
+      // Reduced motion: nothing moves, the sheet and scrim fade in on Snap
+      view.animations = [
+        dialog.animate([{ opacity: 0 }, { opacity: 1 }], snap),
+        scrim.animate([{ opacity: 0 }, { opacity: 1 }], snap)
+      ];
+    }
+    Promise.all(view.animations.map(function (a) { return a.finished; })).then(function () {
+      if (openView === view && !view.closing) ghost.hidden = true; // the sheet covers it now
+    });
+  }
+
+  function finishClose(view) {
+    view.dialog.close();
+    view.dialog.classList.remove('is-folding');
+    view.animations.forEach(function (animation) { animation.cancel(); });
+    ghost.hidden = true;
+    scrim.hidden = true;
+    behind.forEach(function (el) { if (el) el.inert = false; });
+    stopVideos();
+    unlockScroll();
+    if (smoothScroll) smoothScroll.start();
+    openView = null;
+    if (view.opener) view.opener.focus({ preventScroll: true });
+    if (view.afterClose) view.afterClose();
   }
 
   function closeProject(fromHistory) {
@@ -937,21 +1026,42 @@ function scrollPage(target) {
       return;
     }
     view.closing = true;
-    var done = function () {
-      if (!view.closing) return; // reopened meanwhile
-      view.dialog.close();
-      view.animations.forEach(function (animation) { animation.cancel(); });
-    };
     var running = view.animations.some(function (animation) { return animation.playState === 'running'; });
     if (running) {
-      // Still unfolding: fold back from where it is, and close when it's back in the card.
+      // Still opening: fold back from where it is, and finish when it's back in the card.
       view.animations.forEach(function (animation) { animation.reverse(); });
-      Promise.all(view.animations.map(function (animation) { return animation.finished; })).then(done);
+      Promise.all(view.animations.map(function (a) { return a.finished; })).then(function () {
+        if (view.closing) finishClose(view);
+      });
       return;
     }
-    view.animations = fold(view.dialog, cardFor(view.dialog));
-    // Gone once it has visually folded away; the spring's tail doesn't hold anything up.
-    setTimeout(done, motion ? UNFOLD.visual : SNAP.visual);
+    var old = view.animations;
+    var glide = { duration: GLIDE.ms, easing: GLIDE.ease, fill: 'both' };
+    var snap = { duration: SNAP.ms, easing: SNAP.ease, fill: 'both' };
+    if (motion && view.card) {
+      ghost.hidden = false;
+      view.dialog.classList.add('is-folding'); // the ghost carries the shape from here
+      view.animations = [
+        // The content pops away first (Burst), so it never hangs outside the folding shape
+        view.dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: BURST.ms, easing: BURST.ease, fill: 'both' }),
+        // The ghost folds into the card and dissolves over its last stretch, while the card's
+        // photo and text fade back in underneath.
+        ghost.animate([{ clipPath: sheetShape(view.dialog), opacity: 1 }, { opacity: 1, offset: .55 }, { clipPath: cardShape(view.card), opacity: 0 }], glide),
+        view.card.animate([{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1 }], glide),
+        scrim.animate([{ opacity: 1 }, { opacity: 0 }], glide)
+      ];
+    } else {
+      view.animations = [
+        view.dialog.animate([{ opacity: 1 }, { opacity: 0 }], snap),
+        scrim.animate([{ opacity: 1 }, { opacity: 0 }], snap)
+      ];
+      if (view.card) view.animations.push(view.card.animate([{ opacity: 0 }, { opacity: 1 }], snap));
+    }
+    old.forEach(function (animation) { animation.cancel(); });
+    // Done once it has visually landed; the spring's tail doesn't hold anything up.
+    setTimeout(function () {
+      if (view.closing && openView === view) finishClose(view);
+    }, motion ? GLIDE.visual : SNAP.visual);
   }
 
   window.addEventListener('popstate', function () {
@@ -963,30 +1073,37 @@ function scrollPage(target) {
     }
   });
 
-  // Runs for every way a view can close, including the browser's own Esc handling.
-  function onViewClosed() {
-    var opener = openView && openView.opener;
-    stopVideos();
-    unlockScroll();
-    if (smoothScroll) smoothScroll.start();
-    openView = null;
-    if (opener) opener.focus({ preventScroll: true });
-  }
-
   document.querySelectorAll('.project-card__open').forEach(function (button) {
-    button.addEventListener('click', function () {
-      openProject(document.getElementById(button.dataset.project), button);
-    });
+    var dialog = document.getElementById(button.dataset.project);
+    var card = button.closest('.project-card');
+    card.addEventListener('pointerenter', function () { warmProject(dialog); });
+    button.addEventListener('focus', function () { warmProject(dialog); });
+    button.addEventListener('click', function () { openProject(dialog, button); });
   });
 
   document.querySelectorAll('.project-view').forEach(function (dialog) {
-    dialog.addEventListener('close', onViewClosed);
-    dialog.addEventListener('cancel', function (event) {
-      event.preventDefault();
-      closeProject();
-    });
     dialog.querySelector('.project-view__back').addEventListener('click', closeProject);
   });
+
+  scrim.addEventListener('click', function () { closeProject(); });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && openView && !openView.closing) {
+      event.preventDefault();
+      closeProject();
+    }
+  });
+
+  // The header works while a project is open: a tab or the logo closes it, then goes there.
+  nav.addEventListener('click', function (event) {
+    var link = event.target.closest('a');
+    if (!link || !openView || openView.closing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setMenu(false);
+    openView.afterClose = function () { link.click(); };
+    closeProject();
+  }, true);
 
   /* ---------- Copy email ----------
      The address cross-fades into "✓ Copied" in place (Snap, the check on Pop) for 3 seconds. */
@@ -1033,16 +1150,16 @@ function scrollPage(target) {
     });
   });
 
-  // Section links (#experience…) scroll smoothly through Lenis and still leave a history entry.
+  // Section links (Experience, Skills, Contact…) scroll there smoothly without changing the
+  // address: only projects get links.
   document.addEventListener('click', function (event) {
-    if (!smoothScroll || event.defaultPrevented || event.button !== 0 ||
+    if (event.defaultPrevented || event.button !== 0 ||
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     var link = event.target.closest('a[href^="#"]');
     var id = link && link.getAttribute('href').slice(1);
     var section = id && document.getElementById(id);
     if (!section || !document.documentElement.classList.contains('is-portfolio')) return;
     event.preventDefault();
-    history.pushState(null, '', '#' + id);
     scrollPage(section);
   });
 

@@ -1536,27 +1536,69 @@ html:not(.is-portfolio) .site-nav,
 }
 
 /* ---------- Project view ----------
-   A project opens into its own full-page view, at the project's link: the card unfolds from
-   where it sits into the page (script.js, on Unfold). There is no backdrop to click: "All
-   projects", Esc or Back closes it, so the view is the only thing that scrolls (no
-   click-to-dismiss layer wrapped around a scrolling area). */
-.project-view {
+   A project opens as a rounded sheet under the sticky header, which stays on top and clickable:
+   any tab or the logo closes the project and goes there. A plain ghost shape unfolds from the
+   card into the sheet (script.js, on Glide) and folds back into it on close, while the card's own
+   photo and text fade back in. The scrim behind the sheet is a sibling, not a wrapper, so the
+   sheet is the only thing that scrolls; clicking the scrim closes the project. */
+:root {
+  --view-top: calc(56px + env(safe-area-inset-top) + 8px); /* under the compact header */
+  --view-width: 1320px;
+  --view-radius: 20px;
+}
+
+.project-scrim {
   position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  z-index: 90;
+  background: rgb(0 0 0 / .55);
+}
+
+.project-ghost {
+  position: fixed;
+  inset: 0;
+  z-index: 94; /* under the sheet, which fades in over it and fades out over it */
+  background: var(--panel);
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+.project-view {
+  position: fixed;
+  top: var(--view-top);
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 95;
+  width: min(100%, var(--view-width));
+  height: auto;
   max-width: none;
   max-height: none;
-  margin: 0;
+  margin: 0 auto;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: var(--view-radius) var(--view-radius) 0 0;
   background: var(--panel);
   color: var(--text);
+  box-shadow: 0 -8px 32px rgb(0 0 0 / .25);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.project-view::backdrop { background: transparent; }
+/* While it folds away, the ghost carries the shape; the sheet only fades its content */
+.project-view.is-folding {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* The header stays on top, compact and page-colored, while a project is open */
+html.view-open .site-nav {
+  --shrink: 1 !important;
+  --glass: 1 !important;
+  --over: 0 !important;
+}
 
 .project-view__bar {
   position: sticky;
@@ -1564,7 +1606,7 @@ html:not(.is-portfolio) .site-nav,
   z-index: 2;
   display: flex;
   align-items: center;
-  padding: calc(8px + env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) 8px max(var(--gutter), env(safe-area-inset-left));
+  padding: 8px max(var(--gutter), env(safe-area-inset-right)) 8px max(var(--gutter), env(safe-area-inset-left));
   background: color-mix(in srgb, var(--panel) 82%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   backdrop-filter: blur(16px) saturate(160%);
@@ -1607,7 +1649,7 @@ html:not(.is-portfolio) .site-nav,
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 32px max(var(--gutter), env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  padding: 28px max(var(--gutter), env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: 24px;

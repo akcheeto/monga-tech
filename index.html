@@ -454,6 +454,11 @@
     </span>
   </button>
 
+  <!-- Project views open as a sheet under the header. The scrim sits behind it (a click on it
+       closes the project); the ghost is the plain shape that unfolds from the card into the sheet. -->
+  <div class="project-scrim" hidden></div>
+  <div class="project-ghost" aria-hidden="true" hidden></div>
+
   <!-- Project views: each card opens into one of these. Text carried over from the previous site. -->
   <dialog class="project-view" data-lenis-prevent id="project-dfx" aria-labelledby="project-dfx-title">
     <div class="project-view__bar">
