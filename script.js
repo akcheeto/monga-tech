@@ -603,10 +603,23 @@ function scrollPage(target) {
       linear[v] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
     }
 
+    // Drawing a photo the browser hasn't decoded yet would decode it on the main thread, so the
+    // first read waits for decode() (done off the main thread) and comes back via relayout.
+    var decoded = {};
     var readPhoto = function () {
       var src = photo && photo.complete && photo.naturalWidth ? photo.currentSrc : null;
       if (!src) return null;
       if (shade && shade.src === src) return shade;
+      if (!decoded[src]) {
+        if (decoded[src] === undefined) {
+          decoded[src] = false;
+          (photo.decode ? photo.decode() : Promise.resolve()).then(function () {
+            decoded[src] = true;
+            relayout();
+          }, function () { decoded[src] = true; relayout(); });
+        }
+        return null;
+      }
       var cols = 64;
       var rows = Math.max(8, Math.round(cols * photo.naturalHeight / photo.naturalWidth));
       try {
