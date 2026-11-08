@@ -48,8 +48,6 @@ var smoothScroll = window.smoothScroll = null;
 // above it. Scrolling up never snaps. The bottom of the page is a stop on the way down too.
 // The move is the Glide spring.
 function snapToSections(lenis) {
-  var HEADER = 56;
-  var GAP = 20;
   var w = 2 * Math.PI / 0.45; // Glide: 0.45s, no bounce
   var glide = function (t) { var s = t * 0.66; return Math.min(1, 1 - Math.exp(-w * s) * (1 + w * s)); };
   var root = document.documentElement;
@@ -58,8 +56,11 @@ function snapToSections(lenis) {
   var timer = null;
   var downward = false;
 
+  // The same place a header tab takes you: the section's scroll-margin puts its title there.
   var stopOf = function (title) {
-    return Math.min(lenis.limit, Math.round(title.getBoundingClientRect().top + window.scrollY - HEADER - GAP));
+    var section = title.closest('.section');
+    var margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+    return Math.min(lenis.limit, Math.round(section.getBoundingClientRect().top + window.scrollY - margin));
   };
 
   // Going back clearly above a title (not just a fraction of a pixel) arms it again.
@@ -816,6 +817,148 @@ function scrollPage(target) {
   var motion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
   var SNAP = spring('snap');
   var GLIDE = spring('glide');
+  var POP = spring('pop');
+
+  /* ---------- Skills: the sum of the experience and project tags ----------
+     Built from the tags on the cards, so a skill is listed only if an experience or project
+     lists it, and the list changes when the cards do. Grouped by the tags' color category,
+     most used first. Each skill is a button; hover, focus or a tap shows where it was used. */
+  var skillGrid = document.getElementById('skillGrid');
+  var skillTip = document.getElementById('skillTip');
+  var SKILL_GROUPS = [
+    { name: 'Software and AI', cats: ['software', 'infra'] },
+    { name: 'Engineering and CAD', cats: ['eng'] },
+    { name: 'Hardware and robotics', cats: ['hw'] },
+    { name: 'Biomedical and lab', cats: ['bio'] },
+    { name: 'Data and research', cats: ['data'] }
+  ];
+  var skills = {};
+  if (skillGrid) {
+    document.querySelectorAll('main .exp-card, main .project-card').forEach(function (card) {
+      var isProject = card.classList.contains('project-card');
+      var title = card.querySelector('h3').textContent.trim();
+      card.querySelectorAll('.tag').forEach(function (tag) {
+        var name = tag.textContent.trim();
+        var key = name.toLowerCase();
+        if (!skills[key]) skills[key] = { name: name, cat: tag.dataset.cat, experience: [], projects: [] };
+        var list = isProject ? skills[key].projects : skills[key].experience;
+        if (list.indexOf(title) < 0) list.push(title);
+      });
+    });
+    var all = Object.keys(skills).map(function (key) { return skills[key]; });
+    var uses = function (skill) { return skill.experience.length + skill.projects.length; };
+    SKILL_GROUPS.forEach(function (group) {
+      var members = all.filter(function (skill) { return group.cats.indexOf(skill.cat) >= 0; });
+      if (!members.length) return;
+      members.sort(function (a, b) { return uses(b) - uses(a) || a.name.localeCompare(b.name); });
+      var box = document.createElement('div');
+      box.className = 'skill-card';
+      box.dataset.cat = group.cats[0];
+      var heading = document.createElement('h3');
+      heading.textContent = group.name;
+      var list = document.createElement('ul');
+      list.className = 'chips';
+      members.forEach(function (skill) {
+        var item = document.createElement('li');
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip';
+        chip.dataset.cat = skill.cat;
+        chip.dataset.skill = skill.name.toLowerCase();
+        chip.setAttribute('aria-describedby', 'skillTip');
+        chip.textContent = skill.name;
+        if (uses(skill) > 1) {
+          var count = document.createElement('span');
+          count.className = 'chip__count';
+          count.textContent = uses(skill);
+          count.setAttribute('aria-hidden', 'true');
+          chip.appendChild(count);
+        }
+        item.appendChild(chip);
+        list.appendChild(item);
+      });
+      box.appendChild(heading);
+      box.appendChild(list);
+      skillGrid.appendChild(box);
+    });
+  }
+
+  // The popover: grows out of the skill (Pop) as it fades in (Snap), above it, or below when
+  // there's no room under the header.
+  var tipFor = null;
+  var tipShownAt = 0;
+  function showSkill(chip) {
+    var skill = skills[chip.dataset.skill];
+    if (!skill || !skillTip || (tipFor === chip && !skillTip.hidden)) return;
+    tipFor = chip;
+    tipShownAt = performance.now();
+    skillTip.textContent = '';
+    var title = document.createElement('strong');
+    title.textContent = skill.name;
+    skillTip.appendChild(title);
+    [['Experience', skill.experience], ['Projects', skill.projects]].forEach(function (part) {
+      if (!part[1].length) return;
+      var label = document.createElement('span');
+      label.className = 'skill-tip__label';
+      label.textContent = part[0];
+      var items = document.createElement('ul');
+      part[1].forEach(function (name) {
+        var li = document.createElement('li');
+        li.textContent = name;
+        items.appendChild(li);
+      });
+      skillTip.appendChild(label);
+      skillTip.appendChild(items);
+    });
+    skillTip.hidden = false;
+    var r = chip.getBoundingClientRect();
+    var w = skillTip.offsetWidth;
+    var h = skillTip.offsetHeight;
+    var above = r.top - h - 10 > 76;
+    var left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), window.innerWidth - w - 12);
+    skillTip.style.left = left + 'px';
+    skillTip.style.top = (above ? r.top - h - 10 : r.bottom + 10) + 'px';
+    skillTip.style.transformOrigin = (r.left + r.width / 2 - left) + 'px ' + (above ? '100%' : '0');
+    skillTip.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SNAP.ms, easing: SNAP.ease });
+    if (motion) skillTip.animate([{ transform: 'scale(.92)' }, { transform: 'none' }], { duration: POP.ms, easing: POP.ease });
+  }
+
+  function hideSkill() {
+    if (!skillTip || skillTip.hidden) return;
+    tipFor = null;
+    skillTip.hidden = true;
+  }
+
+  if (skillGrid) {
+    skillGrid.addEventListener('pointerover', function (event) {
+      var chip = event.target.closest('.chip');
+      if (chip && event.pointerType !== 'touch' && chip !== tipFor) showSkill(chip);
+    });
+    skillGrid.addEventListener('pointerout', function (event) {
+      var chip = event.target.closest('.chip');
+      if (chip && event.pointerType !== 'touch' && !chip.contains(event.relatedTarget)) hideSkill();
+    });
+    skillGrid.addEventListener('focusin', function (event) {
+      var chip = event.target.closest('.chip');
+      if (chip) showSkill(chip);
+    });
+    skillGrid.addEventListener('focusout', hideSkill);
+    // A tap shows it; tapping the same skill again hides it (unless it has only just appeared,
+    // from the hover or focus that came with this same click)
+    skillGrid.addEventListener('click', function (event) {
+      var chip = event.target.closest('.chip');
+      if (!chip) return;
+      if (tipFor === chip && !skillTip.hidden && performance.now() - tipShownAt > 400) hideSkill();
+      else showSkill(chip);
+    });
+    document.addEventListener('pointerdown', function (event) {
+      if (tipFor && !event.target.closest('.chip')) hideSkill();
+    });
+    window.addEventListener('scroll', hideSkill, { passive: true });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') hideSkill();
+    });
+  }
 
   /* ---------- Scroll reveals: once per element ----------
      Movement on Glide, the fade on Snap, as the principles ask. */

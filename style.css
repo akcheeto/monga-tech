@@ -1114,9 +1114,12 @@ html:not(.is-portfolio) .site-nav,
 }
 
 /* ---------- Sections ---------- */
+/* A jump to a section (header tabs, links, Lenis, the scroll stops) puts its title 20px under
+   the 56px compact header, at 76px: the section's own top padding comes off the offset. */
 .section {
-  padding-top: 104px;
-  scroll-margin-top: 80px;
+  --section-pad: 104px;
+  padding-top: var(--section-pad);
+  scroll-margin-top: calc(76px + env(safe-area-inset-top) - var(--section-pad));
 }
 
 .section-title {
@@ -1436,6 +1439,86 @@ html:not(.is-portfolio) .site-nav,
 }
 
 .chips { gap: 10px; }
+
+.skills__lead {
+  margin: -20px 0 32px;
+  max-width: 60ch;
+  color: var(--secondary);
+}
+
+/* Each skill is a button that shows where it was used (script.js). The count is how many
+   experiences and projects list it. */
+button.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: default;
+  transition: background-color var(--snap-ms) var(--snap), opacity var(--snap-ms) var(--snap);
+}
+
+button.chip::before { /* a 44px tall target around the 32px chip */
+  content: '';
+  position: absolute;
+  inset: -8px -3px;
+}
+
+button.chip:active { opacity: .85; }
+
+@media (hover: hover) {
+  button.chip:hover { background: color-mix(in srgb, var(--c) 12%, transparent); }
+}
+
+.chip__count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.skill-tip {
+  position: fixed;
+  z-index: 150;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 12px 32px var(--hover-shadow);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.skill-tip strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--heading);
+  font-size: 14px;
+}
+
+.skill-tip__label {
+  display: block;
+  margin-top: 6px;
+  color: var(--secondary);
+  font-size: 11px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.skill-tip ul {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
 
 .chip {
   padding: 5px 12px;
@@ -1774,7 +1857,7 @@ html.view-open { overflow: hidden; }
 }
 
 @media (max-width: 699.98px) {
-  .section { padding-top: 72px; }
+  .section { --section-pad: 72px; }
   .project-grid { gap: 28px; }
   .skill-grid { gap: 20px; }
   .exp-list { gap: 20px; }

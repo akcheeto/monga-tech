@@ -227,6 +227,8 @@
               <li class="tag" data-cat="data">ChromaDB</li>
               <li class="tag" data-cat="software">GPT-4o</li>
               <li class="tag" data-cat="software">RAG</li>
+              <li class="tag" data-cat="data">Vector Databases</li>
+              <li class="tag" data-cat="software">NLP</li>
               <li class="tag" data-cat="infra">Azure</li>
               <li class="tag" data-cat="eng">Agile</li>
               <li class="tag" data-cat="eng">ISO 13485</li>
@@ -253,8 +255,10 @@
             <ul class="tags">
               <li class="tag" data-cat="hw">Arduino</li>
               <li class="tag" data-cat="hw">Signal Processing</li>
-              <li class="tag" data-cat="hw">MyoWare EMG</li>
+              <li class="tag" data-cat="hw">Biosensors</li>
               <li class="tag" data-cat="eng">3D Printing</li>
+              <li class="tag" data-cat="eng">3D Modeling</li>
+              <li class="tag" data-cat="hw">Wiring Harnesses</li>
               <li class="tag" data-cat="eng">System Design</li>
             </ul>
           </div>
@@ -275,6 +279,8 @@
               <li class="tag" data-cat="data">ChromaDB</li>
               <li class="tag" data-cat="software">GPT-4o</li>
               <li class="tag" data-cat="software">RAG</li>
+              <li class="tag" data-cat="data">Vector Databases</li>
+              <li class="tag" data-cat="software">NLP</li>
             </ul>
           </div>
         </article>
@@ -292,7 +298,9 @@
               <li class="tag" data-cat="eng">SolidWorks</li>
               <li class="tag" data-cat="eng">ANSYS</li>
               <li class="tag" data-cat="eng">FEA</li>
-              <li class="tag" data-cat="eng">Rapid Prototyping</li>
+              <li class="tag" data-cat="eng">3D Printing</li>
+              <li class="tag" data-cat="eng">3D Modeling</li>
+              <li class="tag" data-cat="eng">Prototyping</li>
             </ul>
           </div>
         </article>
@@ -348,7 +356,7 @@
             <p>One of my first CAD assemblies, every part modeled from scratch and sized for different fingers. I want to rebuild it at higher fidelity.</p>
             <ul class="tags">
               <li class="tag" data-cat="eng">SolidWorks</li>
-              <li class="tag" data-cat="eng">3D CAD</li>
+              <li class="tag" data-cat="eng">3D Modeling</li>
               <li class="tag" data-cat="bio">Prosthetic Design</li>
               <li class="tag" data-cat="eng">Mechanical Assembly</li>
             </ul>
@@ -359,62 +367,12 @@
 
     <section id="skills" class="section">
       <h2 class="section-title">Skills</h2>
-      <div class="skill-grid">
-        <div class="skill-card" data-cat="bio">
-          <h3>Lab techniques</h3>
-          <ul class="chips">
-            <li class="chip">ELISA</li>
-            <li class="chip">HPLC</li>
-            <li class="chip">LC-MS</li>
-            <li class="chip">PCR</li>
-            <li class="chip">Gel Electrophoresis</li>
-            <li class="chip">SEM</li>
-            <li class="chip">FTIR</li>
-            <li class="chip">MALS</li>
-            <li class="chip">Cell Culture</li>
-            <li class="chip">Western Blot</li>
-            <li class="chip">Quality Control</li>
-          </ul>
-        </div>
-        <div class="skill-card" data-cat="software">
-          <h3>Programming and AI</h3>
-          <ul class="chips">
-            <li class="chip">Python</li>
-            <li class="chip">PyTorch</li>
-            <li class="chip">NumPy</li>
-            <li class="chip">Pandas</li>
-            <li class="chip">Scikit-learn</li>
-            <li class="chip">LangChain</li>
-            <li class="chip">JavaScript</li>
-            <li class="chip">R</li>
-            <li class="chip">Git/GitHub</li>
-          </ul>
-        </div>
-        <div class="skill-card" data-cat="eng">
-          <h3>Engineering and CAD</h3>
-          <ul class="chips">
-            <li class="chip">SolidWorks (Certified)</li>
-            <li class="chip">COMSOL Multiphysics</li>
-            <li class="chip">ANSYS</li>
-            <li class="chip">MATLAB</li>
-            <li class="chip">LabVIEW</li>
-            <li class="chip">FEA</li>
-            <li class="chip">3D Printing</li>
-            <li class="chip">Rapid Prototyping</li>
-          </ul>
-        </div>
-        <div class="skill-card" data-cat="hw">
-          <h3>Hardware and embedded</h3>
-          <ul class="chips">
-            <li class="chip">Arduino</li>
-            <li class="chip">Raspberry Pi</li>
-            <li class="chip">Microcontrollers</li>
-            <li class="chip">Signal Processing</li>
-            <li class="chip">EMG/Biosensors</li>
-            <li class="chip">Statistical Analysis</li>
-          </ul>
-        </div>
-      </div>
+      <p class="skills__lead">Every skill from my experience and projects above. Hover or tap one to see where I used it.</p>
+      <!-- Built by script.js from the tags on the experience and project cards, so it always
+           matches them: a skill is listed only if a card lists it. -->
+      <div class="skill-grid" id="skillGrid"></div>
+      <noscript><p class="skills__lead">The skills are listed on each experience and project above.</p></noscript>
+      <div class="skill-tip" id="skillTip" role="tooltip" hidden></div>
     </section>
 
     <section id="contact" class="section contact">
@@ -617,7 +575,7 @@
         <li class="tag" data-cat="eng">ANSYS</li>
         <li class="tag" data-cat="eng">FEA</li>
         <li class="tag" data-cat="eng">Mechanical Testing</li>
-        <li class="tag" data-cat="eng">Rapid Prototyping</li>
+        <li class="tag" data-cat="eng">Prototyping</li>
         <li class="tag" data-cat="bio">Ti-6Al-4V</li>
       </ul>
     </div>
@@ -694,7 +652,7 @@
       </div>
       <ul class="tags">
         <li class="tag" data-cat="eng">SolidWorks</li>
-        <li class="tag" data-cat="eng">3D CAD</li>
+        <li class="tag" data-cat="eng">3D Modeling</li>
         <li class="tag" data-cat="bio">Prosthetic Design</li>
         <li class="tag" data-cat="eng">Mechanical Assembly</li>
       </ul>
