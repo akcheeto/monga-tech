@@ -40,38 +40,59 @@ var smoothScroll = window.smoothScroll = null;
   else window.addEventListener('load', start);
 })();
 
-// Headings catch the scroll on the way down: when wheel or trackpad scrolling, heading
-// downward, settles a little above a section title (within a third of the window), the page
-// carries on to it, so the title sits 20px under the sticky header. Scrolling past a title
-// never pulls back up to it, and scrolling up never snaps; to land on a title again, scroll
-// up past it and back down. The bottom of the page counts as a stop on the way down. The move
-// is the Glide spring.
+// Headings catch the scroll on the first way down. Each section title is "armed" while the page
+// is above it. When wheel or trackpad scrolling, heading downward, settles within a third of
+// the window of an armed title (a little before it, or a little past it), the page settles on
+// it, so the title sits 20px under the sticky header. Landing on a title, or scrolling on past
+// it, disarms it: from then on scrolling down never pulls back to it, until the page goes back
+// above it. Scrolling up never snaps. The bottom of the page is a stop on the way down too.
+// The move is the Glide spring.
 function snapToSections(lenis) {
   var HEADER = 56;
   var GAP = 20;
   var w = 2 * Math.PI / 0.45; // Glide: 0.45s, no bounce
   var glide = function (t) { var s = t * 0.66; return Math.min(1, 1 - Math.exp(-w * s) * (1 + w * s)); };
   var root = document.documentElement;
+  var titles = Array.prototype.slice.call(document.querySelectorAll('.section-title'));
+  var armed = titles.map(function () { return true; });
   var timer = null;
   var downward = false;
 
-  var stops = function () {
-    var y = window.scrollY;
-    var list = [lenis.limit];
-    document.querySelectorAll('.section-title').forEach(function (title) {
-      list.push(Math.min(lenis.limit, Math.round(title.getBoundingClientRect().top + y - HEADER - GAP)));
-    });
-    return list;
+  var stopOf = function (title) {
+    return Math.min(lenis.limit, Math.round(title.getBoundingClientRect().top + window.scrollY - HEADER - GAP));
   };
+
+  // Going back clearly above a title (not just a fraction of a pixel) arms it again.
+  lenis.on('scroll', function () {
+    titles.forEach(function (title, i) {
+      if (!armed[i] && lenis.scroll < stopOf(title) - 24) armed[i] = true;
+    });
+  });
 
   var settle = function () {
     if (!downward || !root.classList.contains('is-portfolio') || root.classList.contains('view-open') || lenis.isStopped) return;
     var heading = lenis.targetScroll;
-    var ahead = null;
-    stops().forEach(function (at) {
-      if (at > heading + 1 && at - heading <= window.innerHeight / 3 && (ahead === null || at < ahead)) ahead = at;
+    var reach = window.innerHeight / 3;
+    var pick = null;
+    // At the bottom of the page, the bottom wins: nothing pulls back up from there.
+    if (heading >= lenis.limit - 1) {
+      titles.forEach(function (title, i) { armed[i] = false; });
+      return;
+    }
+    titles.forEach(function (title, i) {
+      if (!armed[i]) return;
+      var at = stopOf(title);
+      if (Math.abs(at - heading) <= reach && Math.abs(at - heading) > 1 &&
+          (pick === null || Math.abs(at - heading) < Math.abs(pick.at - heading))) pick = { at: at, i: i };
     });
-    if (ahead !== null) lenis.scrollTo(ahead, { duration: 0.66, easing: glide });
+    // Whatever happens, titles this scroll has gone past are spent until the page is above them again.
+    titles.forEach(function (title, i) { if (stopOf(title) <= heading) armed[i] = false; });
+    if (pick) {
+      armed[pick.i] = false;
+      lenis.scrollTo(pick.at, { duration: 0.66, easing: glide });
+    } else if (lenis.limit > heading + 1 && lenis.limit - heading <= reach) {
+      lenis.scrollTo(lenis.limit, { duration: 0.66, easing: glide });
+    }
   };
 
   lenis.on('virtual-scroll', function (event) {
