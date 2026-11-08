@@ -895,6 +895,12 @@ html:not(.is-portfolio) .site-nav,
   initial-value: 1;
 }
 
+@property --cloud {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 @property --over {
   syntax: '<number>';
   inherits: true;
@@ -921,23 +927,18 @@ html:not(.is-portfolio) .site-nav,
   --shade: calc(255 - 255 * var(--tone));
   --glow-a: calc(var(--over) * (.41 - .08 * var(--tone)));
   --glow-b: calc(var(--over) * (.45 - .09 * var(--tone)));
+  /* The glow follows the letters: the usual shadow, plus, where --cloud asks for it, two soft
+     wide halos of the opposite color. Shaped by the glyphs, never by the element's box. */
+  --halo: calc(var(--cloud) * var(--over));
   position: relative;
-  isolation: isolate; /* keeps the cloud above the photo, under the text */
   text-shadow:
     0 1px 2px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-a)),
-    0 4px 17px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-b));
-  transition: --tone var(--snap-ms) var(--snap);
-}
-
-.tone::before {
-  content: '';
-  position: absolute;
-  inset: -14px -28px;
-  z-index: -1;
-  background: radial-gradient(closest-side, rgb(var(--shade) var(--shade) var(--shade)), rgb(var(--shade) var(--shade) var(--shade) / .5) 45%, transparent);
-  opacity: calc(var(--cloud) * var(--over));
-  transition: opacity var(--snap-ms) var(--snap);
-  pointer-events: none;
+    0 4px 17px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-b)),
+    0 0 2px rgb(var(--shade) var(--shade) var(--shade) / var(--halo)),
+    0 0 5px rgb(var(--shade) var(--shade) var(--shade) / var(--halo)),
+    0 0 12px rgb(var(--shade) var(--shade) var(--shade) / calc(var(--halo) * .85)),
+    0 0 28px rgb(var(--shade) var(--shade) var(--shade) / calc(var(--halo) * .6));
+  transition: --tone var(--snap-ms) var(--snap), --cloud var(--snap-ms) var(--snap);
 }
 
 /* Before script.js has looked at the photo: the light photo's sky is bright */
@@ -1024,7 +1025,8 @@ html:not(.is-portfolio) .site-nav,
   transform-origin: left center;
   filter:
     brightness(calc(var(--over) * (.12 + .88 * var(--tone)) + (1 - var(--over)) * var(--page-logo)))
-    drop-shadow(0 1px 3px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-a)));
+    drop-shadow(0 1px 3px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-a)))
+    drop-shadow(0 0 8px rgb(var(--shade) var(--shade) var(--shade) / calc(var(--halo) * .7)));
 }
 
 .site-nav__name { translate: calc(-12px * var(--shrink)) 0; } /* follows the smaller logo */
@@ -1055,7 +1057,7 @@ html:not(.is-portfolio) .site-nav,
   transition: opacity var(--snap-ms) var(--snap), scale var(--snap-ms) var(--snap);
 }
 
-.site-nav__toggle svg { filter: drop-shadow(0 1px 2px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-a))); }
+.site-nav__toggle svg { filter: drop-shadow(0 1px 2px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-a))) drop-shadow(0 0 6px rgb(var(--shade) var(--shade) var(--shade) / calc(var(--halo) * .7))); }
 
 @media (hover: hover) {
   .site-nav__home:hover { color: var(--ink-heading); }
@@ -1536,16 +1538,11 @@ html:not(.is-portfolio) .site-nav,
 }
 
 /* ---------- Project view ----------
-   A project opens as a rounded sheet under the sticky header, which stays on top and clickable:
-   any tab or the logo closes the project and goes there. A plain ghost shape unfolds from the
-   card into the sheet (script.js, on Glide) and folds back into it on close, while the card's own
-   photo and text fade back in. The scrim behind the sheet is a sibling, not a wrapper, so the
-   sheet is the only thing that scrolls; clicking the scrim closes the project. */
-:root {
-  --view-top: calc(56px + env(safe-area-inset-top) + 8px); /* under the compact header */
-  --view-width: 1320px;
-  --view-radius: 20px;
-}
+   A project opens full screen, under the sticky header, which stays on top and clickable: any
+   tab or the logo closes the project and goes there. A plain ghost shape unfolds from the card
+   (script.js, on Glide), keeping the card's rounded corners until the very end; closing fades the
+   project out and the card back in. The scrim dims the page while it unfolds. */
+:root { --header-h: calc(56px + env(safe-area-inset-top)); } /* the compact header */
 
 .project-scrim {
   position: fixed;
@@ -1557,7 +1554,7 @@ html:not(.is-portfolio) .site-nav,
 .project-ghost {
   position: fixed;
   inset: 0;
-  z-index: 94; /* under the sheet, which fades in over it and fades out over it */
+  z-index: 94; /* under the view, which fades in over it */
   background: var(--panel);
   pointer-events: none;
   will-change: clip-path;
@@ -1565,32 +1562,19 @@ html:not(.is-portfolio) .site-nav,
 
 .project-view {
   position: fixed;
-  top: var(--view-top);
-  bottom: 0;
-  left: 0;
-  right: 0;
+  inset: 0;
   z-index: 95;
-  width: min(100%, var(--view-width));
-  height: auto;
+  width: 100%;
+  height: 100%;
   max-width: none;
   max-height: none;
-  margin: 0 auto;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-bottom: 0;
-  border-radius: var(--view-radius) var(--view-radius) 0 0;
+  margin: 0;
+  padding: var(--header-h) 0 0;
+  border: 0;
   background: var(--panel);
   color: var(--text);
-  box-shadow: 0 -8px 32px rgb(0 0 0 / .25);
   overflow-y: auto;
   overscroll-behavior: contain;
-}
-
-/* While it folds away, the ghost carries the shape; the sheet only fades its content */
-.project-view.is-folding {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
 }
 
 /* The header stays on top, compact and page-colored, while a project is open */
@@ -1600,9 +1584,10 @@ html.view-open .site-nav {
   --over: 0 !important;
 }
 
+/* "All projects" sits just under the header and stays there while the project scrolls */
 .project-view__bar {
   position: sticky;
-  top: 0;
+  top: 0; /* counted from below the view's top padding, which is the header's height */
   z-index: 2;
   display: flex;
   align-items: center;
@@ -1820,7 +1805,6 @@ html.view-open { overflow: hidden; }
   }
 
   .site-nav.is-open .site-nav__links { display: flex; }
-  .site-nav__links::before { display: none; }
 
   .site-nav__links .nav-link {
     display: flex;

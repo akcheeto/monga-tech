@@ -32,10 +32,7 @@ var smoothScroll = window.smoothScroll = null;
     script.onload = function () {
       smoothScroll = window.smoothScroll = new window.Lenis({ autoRaf: true, lerp: 0.12, smoothWheel: true, syncTouch: false });
       if (document.documentElement.classList.contains('view-open')) smoothScroll.stop();
-      var snapScript = document.createElement('script');
-      snapScript.src = '/assets/vendor/lenis/lenis-snap.min.js';
-      snapScript.onload = function () { window.cardSnap = centreCards(smoothScroll); };
-      document.head.appendChild(snapScript);
+      snapToSections(smoothScroll);
     };
     document.head.appendChild(script);
   };
@@ -43,47 +40,63 @@ var smoothScroll = window.smoothScroll = null;
   else window.addEventListener('load', start);
 })();
 
-// When scrolling settles near an experience or project card, Lenis glides it to the middle of
-// the space under the header (Lenis Snap, "proximity": only within a quarter of the window of a
-// card's centre, so the sections without cards scroll freely). Cards taller than that space
-// aren't snap points, so they can be read top to bottom.
-function centreCards(lenis) {
-  if (!window.Snap) return null;
-  var w = 2 * Math.PI / 0.45; // the Glide spring: 0.45s, no bounce
-  var snap = new window.Snap(lenis, {
-    type: 'proximity',
-    distanceThreshold: '25%',
-    debounce: 220,
-    duration: 0.66,
-    easing: function (t) { var s = t * 0.66; return Math.min(1, 1 - Math.exp(-w * s) * (1 + w * s)); }
-  });
-  var removers = [];
-  var place = function () {
-    removers.forEach(function (remove) { remove(); });
-    removers = [];
-    if (!document.documentElement.classList.contains('is-portfolio')) return;
-    var header = 56; // the compact header
-    var room = window.innerHeight - header;
-    var seen = {};
-    document.querySelectorAll('.exp-card, .project-card').forEach(function (card) {
-      var r = card.getBoundingClientRect();
-      if (!r.height || r.height > room - 16) return;
-      var value = Math.max(0, Math.round(r.top + window.scrollY + r.height / 2 - (header + room / 2)));
-      if (seen[value]) return; // two project cards on one row share a centre
-      seen[value] = true;
-      removers.push(snap.add(value));
+// When wheel or trackpad scrolling settles, the page comes to rest on a stop: each section's
+// title, the top of each experience card after the first, and each row of project cards after
+// the first, all sitting 20px under the sticky header. Between the top of the page and
+// Experience it carries on in the direction you were scrolling; elsewhere it only moves to a
+// stop that is close (within 30% of the window) to where the scroll was heading, so the rest of
+// the page scrolls freely. The move is the Glide spring.
+function snapToSections(lenis) {
+  var HEADER = 56;
+  var GAP = 20;
+  var w = 2 * Math.PI / 0.45; // Glide: 0.45s, no bounce
+  var glide = function (t) { var s = t * 0.66; return Math.min(1, 1 - Math.exp(-w * s) * (1 + w * s)); };
+  var root = document.documentElement;
+  var direction = 1;
+  var timer = null;
+
+  var stops = function () {
+    var y = window.scrollY;
+    var top = function (el) { return Math.round(el.getBoundingClientRect().top + y - HEADER - GAP); };
+    var list = [0];
+    document.querySelectorAll('.section-title').forEach(function (title) { list.push(top(title)); });
+    ['.exp-card', '.project-card'].forEach(function (selector) {
+      var first = null;
+      document.querySelectorAll(selector).forEach(function (card) {
+        var at = top(card);
+        if (first === null) { first = at; return; } // the first sits with its section's title
+        if (at !== first && list.indexOf(at) < 0) list.push(at); // a row of two cards is one stop
+      });
     });
+    // The bottom of the page is a stop too, and a stop it can't reach (Contact) becomes the bottom.
+    list.push(lenis.limit);
+    return list
+      .map(function (at) { return Math.min(Math.max(at, 0), lenis.limit); })
+      .filter(function (at, i, all) { return all.indexOf(at) === i; })
+      .sort(function (a, b) { return a - b; });
   };
-  var queued = false;
-  var queue = function () {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(function () { queued = false; place(); });
+
+  var settle = function () {
+    if (!root.classList.contains('is-portfolio') || root.classList.contains('view-open') || lenis.isStopped) return;
+    var heading = lenis.targetScroll;
+    var list = stops();
+    var experience = list[1];
+    var pick = null;
+    if (experience && heading > 0 && heading < experience) {
+      pick = direction > 0 ? experience : 0;
+    } else {
+      var best = null;
+      list.forEach(function (at) { if (best === null || Math.abs(at - heading) < Math.abs(best - heading)) best = at; });
+      if (best !== null && Math.abs(best - heading) <= window.innerHeight * 0.3) pick = best;
+    }
+    if (pick !== null && Math.abs(pick - heading) > 1) lenis.scrollTo(pick, { duration: 0.66, easing: glide });
   };
-  window.addEventListener('resize', queue);
-  if ('ResizeObserver' in window) new ResizeObserver(queue).observe(document.querySelector('main'));
-  place();
-  return snap;
+
+  lenis.on('virtual-scroll', function (event) {
+    if (event.deltaY) direction = event.deltaY > 0 ? 1 : -1;
+    clearTimeout(timer);
+    timer = setTimeout(settle, 160);
+  });
 }
 
 // Scroll the page to a y position or an element (respecting its scroll-margin-top), smoothly,
@@ -656,9 +669,9 @@ function scrollPage(target) {
       return light >= dark ? '1' : '0';
     };
 
-    // How strong a cloud behind the text has to be for about 5:1 against the worst 10% of the
-    // photo (values already sorted by toneFor). The cloud's middle, where the text sits, is
-    // roughly 70% opaque.
+    // How strong the halo around the text has to be for about 5:1 against the worst 10% of the
+    // photo (values already sorted by toneFor). The halo hugs the letters, so it only darkens
+    // (or lightens) about half of what's behind them at full strength.
     var cloudFor = function (values, tone) {
       var need;
       if (tone === '1') {
@@ -668,7 +681,7 @@ function scrollPage(target) {
         var darkest = values[Math.floor(values.length * 0.1)];
         need = darkest < 0.265 ? (0.265 - darkest) / (1 - darkest) : 0;
       }
-      return Math.min(1, need / 0.7).toFixed(2);
+      return Math.min(1, need / 0.5).toFixed(2);
     };
 
     var setTone = function (group, values) {
@@ -785,7 +798,6 @@ function scrollPage(target) {
   var motion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
   var SNAP = spring('snap');
   var GLIDE = spring('glide');
-  var BURST = spring('burst');
 
   /* ---------- Scroll reveals: once per element ----------
      Movement on Glide, the fade on Snap, as the principles ask. */
@@ -896,11 +908,11 @@ function scrollPage(target) {
   });
 
   /* ---------- Project views ----------
-     A project opens as a sheet under the sticky header. A plain ghost shape (the sheet's color,
-     rounded the whole way) unfolds from the card into the sheet on Glide while the card fades into
-     it, and the sheet's content fades in as it lands. Closing folds the ghost back into the card,
-     and the card's photo and text fade back in as it arrives. The header stays usable: a tab or
-     the logo closes the project and then goes there. Each project has a link, /projects/<name>/,
+     A project opens full screen under the sticky header. A plain ghost shape (the view's color,
+     keeping the card's rounded corners until the very end) unfolds from the card on Glide while
+     the card fades into it, and the content fades in as it lands. Closing, every way, is a fade:
+     the project fades out and the card back in. The header stays usable: a tab or the logo
+     closes the project and then goes there. Each project has a link, /projects/<name>/,
      shown while it's open (Back closes it); loading that link lands on the card. Asked to close
      mid-open (or reopen mid-close), it turns around from where it is. */
   var scrim = document.querySelector('.project-scrim');
@@ -931,9 +943,13 @@ function scrollPage(target) {
       (window.innerHeight - r.bottom) + 'px ' + r.left + 'px round 16px)';
   }
 
-  function sheetShape(dialog) {
-    var r = dialog.getBoundingClientRect();
-    return 'inset(' + r.top + 'px ' + (window.innerWidth - r.right) + 'px 0px ' + r.left + 'px round 20px 20px 0px 0px)';
+  // Most of the way to full screen with the card's corners still rounded; they only square off
+  // in the last stretch, as it meets the window's edges.
+  function nearlyFull(card) {
+    var r = card.getBoundingClientRect();
+    var k = 0.12;
+    return 'inset(' + r.top * k + 'px ' + (window.innerWidth - r.right) * k + 'px ' +
+      (window.innerHeight - r.bottom) * k + 'px ' + r.left * k + 'px round 16px)';
   }
 
   // Images in a project are fetched and decoded when its card is approached, so opening it
@@ -955,10 +971,7 @@ function scrollPage(target) {
         back.closing = false;
         back.animations.forEach(function (animation) { animation.reverse(); });
         Promise.all(back.animations.map(function (a) { return a.finished; })).then(function () {
-          if (openView === back && !back.closing) {
-            dialog.classList.remove('is-folding');
-            ghost.hidden = true;
-          }
+          if (openView === back && !back.closing) ghost.hidden = true;
         });
       }
       return;
@@ -982,7 +995,12 @@ function scrollPage(target) {
     if (motion && card) {
       ghost.hidden = false;
       view.animations = [
-        ghost.animate([{ clipPath: cardShape(card), opacity: 0 }, { opacity: 1, offset: .2 }, { clipPath: sheetShape(dialog), opacity: 1 }], glide),
+        ghost.animate([
+          { clipPath: cardShape(card), opacity: 0 },
+          { opacity: 1, offset: .2 },
+          { clipPath: nearlyFull(card), offset: .88 },
+          { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }
+        ], glide),
         card.animate([{ opacity: 1 }, { opacity: 0 }], snap),
         scrim.animate([{ opacity: 0 }, { opacity: 1 }], snap),
         // The sheet and its content come in once the ghost has all but filled it (offsets are
@@ -1004,7 +1022,6 @@ function scrollPage(target) {
 
   function finishClose(view) {
     view.dialog.close();
-    view.dialog.classList.remove('is-folding');
     view.animations.forEach(function (animation) { animation.cancel(); });
     ghost.hidden = true;
     scrim.hidden = true;
@@ -1036,32 +1053,18 @@ function scrollPage(target) {
       return;
     }
     var old = view.animations;
-    var glide = { duration: GLIDE.ms, easing: GLIDE.ease, fill: 'both' };
     var snap = { duration: SNAP.ms, easing: SNAP.ease, fill: 'both' };
-    if (motion && view.card) {
-      ghost.hidden = false;
-      view.dialog.classList.add('is-folding'); // the ghost carries the shape from here
-      view.animations = [
-        // The content pops away first (Burst), so it never hangs outside the folding shape
-        view.dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: BURST.ms, easing: BURST.ease, fill: 'both' }),
-        // The ghost folds into the card and dissolves over its last stretch, while the card's
-        // photo and text fade back in underneath.
-        ghost.animate([{ clipPath: sheetShape(view.dialog), opacity: 1 }, { opacity: 1, offset: .55 }, { clipPath: cardShape(view.card), opacity: 0 }], glide),
-        view.card.animate([{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1 }], glide),
-        scrim.animate([{ opacity: 1 }, { opacity: 0 }], glide)
-      ];
-    } else {
-      view.animations = [
-        view.dialog.animate([{ opacity: 1 }, { opacity: 0 }], snap),
-        scrim.animate([{ opacity: 1 }, { opacity: 0 }], snap)
-      ];
-      if (view.card) view.animations.push(view.card.animate([{ opacity: 0 }, { opacity: 1 }], snap));
-    }
+    // Closing is a fade: the project and the scrim fade out on Snap while the card fades back in.
+    view.animations = [
+      view.dialog.animate([{ opacity: 1 }, { opacity: 0 }], snap),
+      scrim.animate([{ opacity: 1 }, { opacity: 0 }], snap)
+    ];
+    if (view.card) view.animations.push(view.card.animate([{ opacity: 0 }, { opacity: 1 }], snap));
     old.forEach(function (animation) { animation.cancel(); });
-    // Done once it has visually landed; the spring's tail doesn't hold anything up.
+    // Done once it has visually faded; the spring's tail doesn't hold anything up.
     setTimeout(function () {
       if (view.closing && openView === view) finishClose(view);
-    }, motion ? GLIDE.visual : SNAP.visual);
+    }, SNAP.visual);
   }
 
   window.addEventListener('popstate', function () {
