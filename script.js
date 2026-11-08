@@ -19,6 +19,48 @@ var spring = (function () {
   };
 })();
 
+// Smooth wheel and trackpad scrolling (Lenis, self-hosted in assets/vendor). It loads after the
+// page has, so it never competes with the photo. Touch screens keep the browser's own scrolling
+// and don't download it; with reduced motion it isn't loaded at all.
+var smoothScroll = window.smoothScroll = null;
+(function () {
+  var touchOnly = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  if (touchOnly || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var start = function () {
+    var script = document.createElement('script');
+    script.src = '/assets/vendor/lenis/lenis.min.js';
+    script.onload = function () {
+      smoothScroll = window.smoothScroll = new window.Lenis({ autoRaf: true, lerp: 0.12, smoothWheel: true, syncTouch: false });
+      if (document.documentElement.classList.contains('view-open')) smoothScroll.stop();
+    };
+    document.head.appendChild(script);
+  };
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start);
+})();
+
+// Scroll the page to a y position or an element (respecting its scroll-margin-top), smoothly,
+// through Lenis when it's running. Resolves when it gets there (or after 1.5s at most).
+function scrollPage(target) {
+  return new Promise(function (resolve) {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var timer = setTimeout(resolve, 1500);
+    var done = function () { clearTimeout(timer); resolve(); };
+    if (smoothScroll) {
+      smoothScroll.scrollTo(target, { onComplete: done }); // Lenis applies scroll-margin-top itself
+      return;
+    }
+    var offset = typeof target === 'number' ? 0 : -(parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+    var y = typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY + offset;
+    if (Math.abs(window.scrollY - y) < 1) { done(); return; }
+    window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+    (function wait() {
+      if (Math.abs(window.scrollY - y) < 1) done();
+      else requestAnimationFrame(wait);
+    })();
+  });
+}
+
 (function () {
   'use strict';
 
@@ -93,10 +135,13 @@ var spring = (function () {
   var toggle = document.getElementById('themeToggle');
   var KNOB_TRAVEL = 30; // px, matches the CSS
 
+  // The switch shows the theme last asked for, which can be ahead of the page mid-fade.
+  var wantedTheme = null;
   function syncToggle() {
     if (!toggle) return;
-    toggle.setAttribute('aria-checked', String(currentTheme() === 'dark'));
-    delete toggle.dataset.target;
+    var shown = wantedTheme || currentTheme();
+    toggle.setAttribute('aria-checked', String(shown === 'dark'));
+    if (shown === currentTheme()) delete toggle.dataset.target;
   }
 
   // Start loading the other theme's photo when the visitor reaches for the toggle, so the swap
@@ -134,18 +179,37 @@ var spring = (function () {
   // layer in the view transition (see the CSS), so its slide isn't frozen by the fade. The new
   // photo gets up to 100ms to arrive; it is usually fetched already (see warmOtherPhoto).
   // Reduced motion keeps the fade: only movement is removed.
+  // Spammable: every click moves the knob at once. If a fade is already running, the page
+  // goes straight on to the latest choice when it lands, so clicks are never lost and the page
+  // never flickers through the ones in between.
+  var fading = false;
   function chooseTheme(theme) {
     saveChoice(theme);
+    wantedTheme = theme;
     toggle.dataset.target = theme;
     toggle.setAttribute('aria-checked', String(theme === 'dark'));
     if (!document.startViewTransition) {
+      wantedTheme = null;
       applyTheme(theme);
       return;
     }
-    document.startViewTransition(function () {
+    if (!fading) fadeTo(theme);
+  }
+
+  function fadeTo(theme) {
+    fading = true;
+    var transition = document.startViewTransition(function () {
       var settled = photoSettled(100);
       applyTheme(theme);
       return settled;
+    });
+    transition.finished.finally(function () {
+      fading = false;
+      if (wantedTheme && wantedTheme !== currentTheme()) fadeTo(wantedTheme);
+      else {
+        wantedTheme = null;
+        syncToggle();
+      }
     });
   }
 
@@ -233,6 +297,15 @@ var spring = (function () {
       if (ignoreClick) return;
       chooseTheme(toggle.getAttribute('aria-checked') === 'true' ? 'light' : 'dark');
     });
+
+    // While the page cross-fades, Chrome hands clicks to <html> instead of what's under them.
+    // Catch the ones that land on the switch, so it can be clicked as fast as anyone likes.
+    document.addEventListener('click', function (event) {
+      if (!fading || event.target !== root) return;
+      var r = toggle.getBoundingClientRect();
+      if (event.clientX < r.left - 6 || event.clientX > r.right + 6 || event.clientY < r.top - 6 || event.clientY > r.bottom + 6) return;
+      chooseTheme(toggle.getAttribute('aria-checked') === 'true' ? 'light' : 'dark');
+    });
   }
 
   // Decorative grain loads once everything that matters has.
@@ -261,7 +334,9 @@ var spring = (function () {
     var introName = hero.querySelector('.portfolio-intro h1');
 
     var inPortfolio = function () { return root.classList.contains('is-portfolio'); };
-    var hashWantsPortfolio = function () { return location.hash.length > 1 && location.hash !== '#top'; };
+    var hashWantsPortfolio = function () {
+      return location.pathname.indexOf('/projects/') === 0 || (location.hash.length > 1 && location.hash !== '#top');
+    };
 
     // Position (relative to the header) and font size, for gliding one name onto the other.
     var place = function (el) {
@@ -293,17 +368,8 @@ var spring = (function () {
       ];
     };
 
-    var scrollToTop = function () {
-      return new Promise(function (resolve) {
-        if (window.scrollY < 1) { resolve(); return; }
-        window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
-        var started = performance.now();
-        (function wait() {
-          if (window.scrollY < 1 || performance.now() - started > 1500) resolve();
-          else requestAnimationFrame(wait);
-        })();
-      });
-    };
+    var scrollToTop = function () { return scrollPage(0); };
+
 
     // The view being shown, or being morphed to.
     var target = function () { return morph ? morph.portfolio : inPortfolio(); };
@@ -370,7 +436,7 @@ var spring = (function () {
         { duration: UNFOLD.ms, easing: UNFOLD.ease }
       ));
       // A short landing (phone landscape) may have been scrolled; settle at the top with the morph.
-      if (portfolio && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (portfolio && window.scrollY > 0) scrollPage(0);
 
       morph.done = Promise.all(morph.animations.map(function (animation) { return animation.finished; })).then(finish);
       return morph.done;
@@ -384,7 +450,7 @@ var spring = (function () {
 
     var openLanding = function () {
       if (!target()) return;
-      history.pushState(null, '', location.pathname + location.search);
+      history.pushState(null, '', '/');
       scrollToTop().then(function () { setView(false); });
     };
 
@@ -452,7 +518,7 @@ var spring = (function () {
       var section = portfolio && location.hash !== '#portfolio' &&
         document.getElementById(decodeURIComponent(location.hash.slice(1)));
       (portfolio ? setView(true) : scrollToTop().then(function () { return setView(false); })).then(function () {
-        if (section) section.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+        if (section) scrollPage(section);
       });
     });
 
@@ -462,6 +528,7 @@ var spring = (function () {
     var navTicking = false;
     var lastScrolled = null;
     var lastShrink = null;
+    var shrinkBy = null; // from the CSS; re-read on resize (phones use a smaller value)
     var lastOver = null;
     var group = function (el) { return { el: el, tone: null, cloud: null }; };
     var navGroups = Array.prototype.map.call(nav.querySelectorAll('.tone'), group);
@@ -513,13 +580,15 @@ var spring = (function () {
       var posA = parseFloat(heroStyle.getPropertyValue('--pos-a')) / 100;
       var posB = parseFloat(heroStyle.getPropertyValue('--pos-b')) / 100;
       var p = progress === undefined ? parseFloat(heroStyle.getPropertyValue('--p')) || 0 : progress;
+      // The phone dim (black at --dim × --p) darkens what's behind the text
+      var dimmed = Math.pow(1 - (parseFloat(heroStyle.getPropertyValue('--dim')) || 0) * p, 2.2);
       var offsetX = (heroBox.width - nw * scale) / 2;
       var offsetY = (heroBox.height - nh * scale) * (posA + (posB - posA) * p);
       var col = function (x) { return Math.min(map.cols - 1, Math.max(0, Math.floor((x - heroBox.left - offsetX) / scale / nw * map.cols))); };
       var row = function (y) { return Math.min(map.rows - 1, Math.max(0, Math.floor((y - heroBox.top - offsetY) / scale / nh * map.rows))); };
       var values = [];
       for (var r = row(top), r1 = row(bottom); r <= r1; r++) {
-        for (var k = col(box.left), k1 = col(box.right); k <= k1; k++) values.push(map.lum[r * map.cols + k]);
+        for (var k = col(box.left), k1 = col(box.right); k <= k1; k++) values.push(map.lum[r * map.cols + k] * dimmed);
       }
       return values;
     };
@@ -581,7 +650,8 @@ var spring = (function () {
         if (!group.el.getClientRects().length) return;
         var r = group.el.getBoundingClientRect();
         // The group's own width, the bar's height: the glow reaches a little past the text.
-        var values = photoBehind({ left: r.left - 8, right: r.right + 8, top: navBox.top + 4, bottom: navBox.bottom - 4 }, heroBox, map);
+        var bottom = navBox.bottom - (shrinkBy || 0) * Math.min(1, Math.max(0, window.scrollY) / 48);
+        var values = photoBehind({ left: r.left - 8, right: r.right + 8, top: navBox.top + 4, bottom: bottom - 4 }, heroBox, map);
         if (!values) return;
         sum += setTone(group, values);
         count++;
@@ -607,21 +677,24 @@ var spring = (function () {
     var updateNav = function () {
       navTicking = false;
       if (!inPortfolio()) return;
+      // Read everything first, then write, so a frame never forces an extra layout.
       var y = Math.max(0, window.scrollY);
-      var shrink = Math.min(1, y / 48).toFixed(3);
-      if (shrink !== lastShrink) {
-        lastShrink = shrink;
-        nav.style.setProperty('--shrink', shrink);
+      var shrink = Math.min(1, y / 48);
+      var box = nav.getBoundingClientRect();
+      var photoBottom = hero.getBoundingClientRect().bottom;
+      if (shrinkBy === null) shrinkBy = parseFloat(getComputedStyle(nav).getPropertyValue('--shrink-by')) || 0;
+      var barBottom = box.bottom - shrinkBy * shrink; // the box keeps its size; the bar is drawn shorter
+      // Flip once the photo's edge passes the middle of the bar; the CSS fades the change.
+      var over = photoBottom - box.top > (barBottom - box.top) / 2 ? '1' : '0';
+      if (shrink.toFixed(3) !== lastShrink) {
+        lastShrink = shrink.toFixed(3);
+        nav.style.setProperty('--shrink', lastShrink);
       }
       var scrolled = y > 4;
       if (scrolled !== lastScrolled) {
         lastScrolled = scrolled;
         nav.classList.toggle('is-scrolled', scrolled);
       }
-      // Flip once the photo's edge passes the middle of the nav; the CSS fades the change.
-      var box = nav.getBoundingClientRect();
-      var photoBottom = hero.getBoundingClientRect().bottom;
-      var over = photoBottom - box.top > box.height / 2 ? '1' : '0';
       if (over !== lastOver) {
         lastOver = over;
         nav.style.setProperty('--over', over);
@@ -636,6 +709,7 @@ var spring = (function () {
     };
 
     var relayout = function () {
+      shrinkBy = null;
       queueNav();
       requestAnimationFrame(function () { updateIntroTones(); });
     };
@@ -646,6 +720,13 @@ var spring = (function () {
     if (document.fonts) document.fonts.ready.then(relayout);
     updateNav();
     updateIntroTones();
+
+    // Off screen, the hero's twinkling stars stop (see .hero-offscreen in the CSS).
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        root.classList.toggle('hero-offscreen', !entries[0].isIntersecting);
+      }).observe(hero);
+    }
   }
 })();
 
@@ -841,7 +922,9 @@ var spring = (function () {
     dialog.showModal();
     dialog.scrollTop = 0;
     var card = cardFor(dialog);
-    if (!fromHistory && card) history.pushState({ project: dialog.id }, '', '#' + card.id);
+    // The address bar shows the project's share link, which has its own link preview.
+    if (!fromHistory && card) history.pushState({ project: dialog.id }, '', '/projects/' + card.id + '/');
+    if (smoothScroll) smoothScroll.stop();
     openView = { dialog: dialog, opener: opener, closing: false, animations: unfold(dialog, card) };
   }
 
@@ -885,6 +968,7 @@ var spring = (function () {
     var opener = openView && openView.opener;
     stopVideos();
     unlockScroll();
+    if (smoothScroll) smoothScroll.start();
     openView = null;
     if (opener) opener.focus({ preventScroll: true });
   }
@@ -947,6 +1031,19 @@ var spring = (function () {
       // Copying isn't possible here, so fall back to the mail app.
       window.location.href = emailLink.href;
     });
+  });
+
+  // Section links (#experience…) scroll smoothly through Lenis and still leave a history entry.
+  document.addEventListener('click', function (event) {
+    if (!smoothScroll || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target.closest('a[href^="#"]');
+    var id = link && link.getAttribute('href').slice(1);
+    var section = id && document.getElementById(id);
+    if (!section || !document.documentElement.classList.contains('is-portfolio')) return;
+    event.preventDefault();
+    history.pushState(null, '', '#' + id);
+    scrollPage(section);
   });
 
   // iOS Safari only applies :active (the press feedback) when a touch listener exists.

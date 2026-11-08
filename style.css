@@ -130,6 +130,14 @@ a:active { opacity: .7; }
   border: 0;
 }
 
+/* Smooth wheel scrolling with Lenis (desktop; touch keeps native scrolling). From lenis.css. */
+html.lenis,
+html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+html.lenis { scroll-behavior: auto; }
+
 /* Copy that differs per color scheme */
 [data-theme="light"] .only-dark { display: none; }
 :root:not([data-theme="light"]) .only-light { display: none; }
@@ -546,6 +554,26 @@ html:not(.is-portfolio) .site-nav,
 
 .combo-hero .grain { z-index: 3; } /* over the text in both views */
 
+/* On phones the portfolio header dims the photo, fading in with the morph, so the intro reads
+   calmly over it. script.js counts the dim when it picks light or dark text. */
+.hero__dim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / calc(var(--dim) * var(--p)));
+  pointer-events: none;
+}
+
+.combo-hero { --dim: 0; }
+
+@media (max-width: 700px) {
+  .combo-hero { --dim: .45; }
+  [data-theme="light"] .combo-hero { --dim: .35; }
+}
+
+/* Off screen, the twinkling stars stop, so reading the sections costs no redraws */
+.hero-offscreen .hero__stars { visibility: hidden; }
+.hero-offscreen .star { animation-play-state: paused; }
+
 /* ---------- Theme toggle: iOS Liquid Glass switch ----------
    --on is 1 for dark (knob right, moon) and 0 for light (knob left, sun). It follows data-theme,
    and data-target moves the knob first while the page cross-fades. */
@@ -906,8 +934,7 @@ html:not(.is-portfolio) .site-nav,
   position: absolute;
   inset: -14px -28px;
   z-index: -1;
-  background: radial-gradient(closest-side, rgb(var(--shade) var(--shade) var(--shade)), transparent);
-  filter: blur(10px);
+  background: radial-gradient(closest-side, rgb(var(--shade) var(--shade) var(--shade)), rgb(var(--shade) var(--shade) var(--shade) / .5) 45%, transparent);
   opacity: calc(var(--cloud) * var(--over));
   transition: opacity var(--snap-ms) var(--snap);
   pointer-events: none;
@@ -918,22 +945,25 @@ html:not(.is-portfolio) .site-nav,
 
 /* Sticky header: logo, name and section links. It sits in the page flow (its negative margin
    lets the photo run up under it), so it moves with the page when the browser bounces at the
-   top. --shrink (0 at the top, 1 after 48px of scroll) follows the scroll position exactly. */
+   top. --shrink (0 at the top, 1 after 48px of scroll) follows the scroll position exactly, and
+   only through transforms and a clip: the bar's box never changes size, so scrolling never has
+   to lay the page out again. --shrink-by is how much shorter the compact bar is. */
 .site-nav {
   --over: 1;
   --glass: 0;
   --shrink: 0;
+  --shrink-by: 56px; /* 112px tall at the top, 56px compact */
   --bar-tone: 1;
   --page-logo: 1; /* the logo file is white */
-  --nav-pad: calc(28px - 22px * var(--shrink));
-  --nav-logo: calc(56px - 12px * var(--shrink));
+  --nav-pad: 28px;
   position: sticky;
   top: 0;
   z-index: 100;
   overflow-x: clip; /* the clouds behind the edge groups stay on screen */
-  margin-bottom: calc(-2 * var(--nav-pad) - var(--nav-logo) - env(safe-area-inset-top));
+  margin-bottom: calc(-2 * var(--nav-pad) - 56px - env(safe-area-inset-top));
   padding-top: calc(var(--nav-pad) + env(safe-area-inset-top));
   padding-bottom: var(--nav-pad);
+  pointer-events: none; /* the box is taller than the compact bar; only its controls take clicks */
   transition:
     --p var(--morph-duration) var(--morph-ease),
     --over var(--snap-ms) var(--snap),
@@ -957,7 +987,8 @@ html:not(.is-portfolio) .site-nav,
     rgb(var(--bar-shade) var(--bar-shade) var(--bar-shade) / calc(var(--over) * .2)));
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   backdrop-filter: blur(16px) saturate(160%);
-  box-shadow: 0 1px 0 rgb(128 128 128 / calc((1 - var(--over)) * .18));
+  box-shadow: inset 0 -1px 0 rgb(128 128 128 / calc((1 - var(--over)) * .18));
+  clip-path: inset(0 0 calc(var(--shrink-by) * var(--shrink)) 0);
   opacity: var(--glass);
   pointer-events: none;
 }
@@ -970,7 +1001,10 @@ html:not(.is-portfolio) .site-nav,
   justify-content: space-between;
   align-items: center;
   gap: 16px 32px;
+  translate: 0 calc(var(--shrink-by) * var(--shrink) * -.5); /* stays centred in the shorter bar */
 }
+
+.site-nav__inner > * { pointer-events: auto; }
 
 .site-nav__home {
   display: flex;
@@ -984,12 +1018,16 @@ html:not(.is-portfolio) .site-nav,
 }
 
 .site-nav__home img {
-  width: var(--nav-logo);
-  height: var(--nav-logo);
+  width: 56px;
+  height: 56px;
+  scale: calc(1 - .2143 * var(--shrink)); /* 56px to 44px */
+  transform-origin: left center;
   filter:
     brightness(calc(var(--over) * (.12 + .88 * var(--tone)) + (1 - var(--over)) * var(--page-logo)))
     drop-shadow(0 1px 3px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-a)));
 }
+
+.site-nav__name { translate: calc(-12px * var(--shrink)) 0; } /* follows the smaller logo */
 
 .site-nav__links {
   display: flex;
@@ -1712,7 +1750,10 @@ html.view-open { overflow: hidden; }
   /* Nav: logo and name, with the section links behind a menu button */
   .site-nav-slot { height: calc(88px + env(safe-area-inset-top)); }
 
-  .site-nav { --nav-pad: calc(16px - 10px * var(--shrink)); }
+  .site-nav {
+    --nav-pad: 16px;
+    --shrink-by: 32px; /* 88px tall at the top, 56px compact */
+  }
 
   .site-nav__home { font-size: 15px; }
   .site-nav__toggle { display: inline-flex; }
