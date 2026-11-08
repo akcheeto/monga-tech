@@ -40,11 +40,12 @@ var smoothScroll = window.smoothScroll = null;
   else window.addEventListener('load', start);
 })();
 
-// When wheel or trackpad scrolling settles near a heading, the page comes to rest on it: the top
-// of the page (the portfolio header with the logo) and each section title, which sits 20px under
-// the sticky header. Only within a third of the window of a stop, measured from where the scroll
-// was heading; everywhere else, cards included, it scrolls freely. The bottom of the page is a
-// stop too, so being near Contact never pulls you back up. The move is the Glide spring.
+// Headings catch the scroll on the way down: when wheel or trackpad scrolling, heading
+// downward, settles a little above a section title (within a third of the window), the page
+// carries on to it, so the title sits 20px under the sticky header. Scrolling past a title
+// never pulls back up to it, and scrolling up never snaps; to land on a title again, scroll
+// up past it and back down. The bottom of the page counts as a stop on the way down. The move
+// is the Glide spring.
 function snapToSections(lenis) {
   var HEADER = 56;
   var GAP = 20;
@@ -52,26 +53,29 @@ function snapToSections(lenis) {
   var glide = function (t) { var s = t * 0.66; return Math.min(1, 1 - Math.exp(-w * s) * (1 + w * s)); };
   var root = document.documentElement;
   var timer = null;
+  var downward = false;
 
   var stops = function () {
     var y = window.scrollY;
-    var list = [0, lenis.limit];
+    var list = [lenis.limit];
     document.querySelectorAll('.section-title').forEach(function (title) {
-      list.push(Math.round(title.getBoundingClientRect().top + y - HEADER - GAP));
+      list.push(Math.min(lenis.limit, Math.round(title.getBoundingClientRect().top + y - HEADER - GAP)));
     });
-    return list.map(function (at) { return Math.min(Math.max(at, 0), lenis.limit); });
+    return list;
   };
 
   var settle = function () {
-    if (!root.classList.contains('is-portfolio') || root.classList.contains('view-open') || lenis.isStopped) return;
+    if (!downward || !root.classList.contains('is-portfolio') || root.classList.contains('view-open') || lenis.isStopped) return;
     var heading = lenis.targetScroll;
-    var best = null;
-    stops().forEach(function (at) { if (best === null || Math.abs(at - heading) < Math.abs(best - heading)) best = at; });
-    if (best === null || Math.abs(best - heading) > window.innerHeight / 3 || Math.abs(best - heading) <= 1) return;
-    lenis.scrollTo(best, { duration: 0.66, easing: glide });
+    var ahead = null;
+    stops().forEach(function (at) {
+      if (at > heading + 1 && at - heading <= window.innerHeight / 3 && (ahead === null || at < ahead)) ahead = at;
+    });
+    if (ahead !== null) lenis.scrollTo(ahead, { duration: 0.66, easing: glide });
   };
 
-  lenis.on('virtual-scroll', function () {
+  lenis.on('virtual-scroll', function (event) {
+    if (event.deltaY) downward = event.deltaY > 0;
     clearTimeout(timer);
     timer = setTimeout(settle, 160);
   });
@@ -768,6 +772,8 @@ function scrollPage(target) {
     window.addEventListener('scroll', queueNav, { passive: true });
     window.addEventListener('resize', relayout);
     if (photo) photo.addEventListener('load', relayout); // a new photo for the theme or orientation
+    // The intro's entrance animation moves it while it plays; measure again once it lands.
+    hero.querySelector('.portfolio-intro').addEventListener('animationend', relayout);
     if (document.fonts) document.fonts.ready.then(relayout);
     updateNav();
     updateIntroTones();

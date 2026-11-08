@@ -934,10 +934,9 @@ html:not(.is-portfolio) .site-nav,
   text-shadow:
     0 1px 2px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-a)),
     0 4px 17px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-b)),
-    0 0 2px rgb(var(--shade) var(--shade) var(--shade) / var(--halo)),
-    0 0 5px rgb(var(--shade) var(--shade) var(--shade) / var(--halo)),
-    0 0 12px rgb(var(--shade) var(--shade) var(--shade) / calc(var(--halo) * .85)),
-    0 0 28px rgb(var(--shade) var(--shade) var(--shade) / calc(var(--halo) * .6));
+    0 0 4px rgb(var(--shade) var(--shade) var(--shade) / calc(var(--halo) * .45)),
+    0 0 14px rgb(var(--shade) var(--shade) var(--shade) / calc(var(--halo) * .4)),
+    0 0 30px rgb(var(--shade) var(--shade) var(--shade) / calc(var(--halo) * .3));
   transition: --tone var(--snap-ms) var(--snap), --cloud var(--snap-ms) var(--snap);
 }
 
@@ -1110,6 +1109,10 @@ html:not(.is-portfolio) .site-nav,
   font-size: 15px;
 }
 
+@media (min-width: 700.02px) {
+  .portfolio-intro__actions .btn-primary { text-shadow: none; } /* a button on desktop */
+}
+
 /* ---------- Sections ---------- */
 .section {
   padding-top: 104px;
@@ -1273,17 +1276,20 @@ html:not(.is-portfolio) .site-nav,
 .project-card__media img.pos-top { object-position: top; }
 .project-card__media img.fit-contain { object-fit: contain; }
 
-.project-card__media--video {
-  position: relative;
-  z-index: 1; /* above the card's stretched button, so playing doesn't open the project */
-  height: 300px;
+/* A video project shows the video's picture with a play badge; the card itself opens the
+   project, where the video plays. */
+.project-card__media--thumb { position: relative; }
+
+.project-card__media--thumb .video-facade__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  color: #FFFFFF;
 }
 
-.project-card__media--video iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
+@media (hover: hover) {
+  .project-card:hover .project-card__media--thumb .video-facade__play { background: rgba(15, 24, 27, .78); }
 }
 
 .video-facade {
@@ -1657,13 +1663,14 @@ html.view-open .site-nav {
   font-weight: 600;
 }
 
+/* Shown at its own shape (no fitting box), so there are never bars beside or around it */
 .project-view__image {
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
   max-height: 70vh;
-  object-fit: contain;
+  margin-inline: auto;
   border-radius: 12px;
-  background: var(--surface);
 }
 
 .project-view__video {
@@ -1773,6 +1780,24 @@ html.view-open { overflow: hidden; }
   .exp-list { gap: 20px; }
 
   .portfolio-intro { padding-bottom: 48px; }
+
+  .portfolio-intro__actions {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .portfolio-intro__actions .intro-resume {
+    min-height: 44px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--ink-text);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
 
   /* Nav: logo and name, with the section links behind a menu button */
   .site-nav-slot { height: calc(88px + env(safe-area-inset-top)); }
