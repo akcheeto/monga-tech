@@ -40,60 +40,38 @@ var smoothScroll = window.smoothScroll = null;
   else window.addEventListener('load', start);
 })();
 
-// When wheel or trackpad scrolling settles, the page comes to rest on a stop: each section's
-// title, the top of each experience card after the first, and each row of project cards after
-// the first, all sitting 20px under the sticky header. Between the top of the page and
-// Experience it carries on in the direction you were scrolling; elsewhere it only moves to a
-// stop that is close (within 30% of the window) to where the scroll was heading, so the rest of
-// the page scrolls freely. The move is the Glide spring.
+// When wheel or trackpad scrolling settles near a heading, the page comes to rest on it: the top
+// of the page (the portfolio header with the logo) and each section title, which sits 20px under
+// the sticky header. Only within a third of the window of a stop, measured from where the scroll
+// was heading; everywhere else, cards included, it scrolls freely. The bottom of the page is a
+// stop too, so being near Contact never pulls you back up. The move is the Glide spring.
 function snapToSections(lenis) {
   var HEADER = 56;
   var GAP = 20;
   var w = 2 * Math.PI / 0.45; // Glide: 0.45s, no bounce
   var glide = function (t) { var s = t * 0.66; return Math.min(1, 1 - Math.exp(-w * s) * (1 + w * s)); };
   var root = document.documentElement;
-  var direction = 1;
   var timer = null;
 
   var stops = function () {
     var y = window.scrollY;
-    var top = function (el) { return Math.round(el.getBoundingClientRect().top + y - HEADER - GAP); };
-    var list = [0];
-    document.querySelectorAll('.section-title').forEach(function (title) { list.push(top(title)); });
-    ['.exp-card', '.project-card'].forEach(function (selector) {
-      var first = null;
-      document.querySelectorAll(selector).forEach(function (card) {
-        var at = top(card);
-        if (first === null) { first = at; return; } // the first sits with its section's title
-        if (at !== first && list.indexOf(at) < 0) list.push(at); // a row of two cards is one stop
-      });
+    var list = [0, lenis.limit];
+    document.querySelectorAll('.section-title').forEach(function (title) {
+      list.push(Math.round(title.getBoundingClientRect().top + y - HEADER - GAP));
     });
-    // The bottom of the page is a stop too, and a stop it can't reach (Contact) becomes the bottom.
-    list.push(lenis.limit);
-    return list
-      .map(function (at) { return Math.min(Math.max(at, 0), lenis.limit); })
-      .filter(function (at, i, all) { return all.indexOf(at) === i; })
-      .sort(function (a, b) { return a - b; });
+    return list.map(function (at) { return Math.min(Math.max(at, 0), lenis.limit); });
   };
 
   var settle = function () {
     if (!root.classList.contains('is-portfolio') || root.classList.contains('view-open') || lenis.isStopped) return;
     var heading = lenis.targetScroll;
-    var list = stops();
-    var experience = list[1];
-    var pick = null;
-    if (experience && heading > 0 && heading < experience) {
-      pick = direction > 0 ? experience : 0;
-    } else {
-      var best = null;
-      list.forEach(function (at) { if (best === null || Math.abs(at - heading) < Math.abs(best - heading)) best = at; });
-      if (best !== null && Math.abs(best - heading) <= window.innerHeight * 0.3) pick = best;
-    }
-    if (pick !== null && Math.abs(pick - heading) > 1) lenis.scrollTo(pick, { duration: 0.66, easing: glide });
+    var best = null;
+    stops().forEach(function (at) { if (best === null || Math.abs(at - heading) < Math.abs(best - heading)) best = at; });
+    if (best === null || Math.abs(best - heading) > window.innerHeight / 3 || Math.abs(best - heading) <= 1) return;
+    lenis.scrollTo(best, { duration: 0.66, easing: glide });
   };
 
-  lenis.on('virtual-scroll', function (event) {
-    if (event.deltaY) direction = event.deltaY > 0 ? 1 : -1;
+  lenis.on('virtual-scroll', function () {
     clearTimeout(timer);
     timer = setTimeout(settle, 160);
   });
