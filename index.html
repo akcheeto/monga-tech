@@ -27,12 +27,14 @@
   <link rel="preload" href="assets/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jetbrains-mono-700.woff2" as="font" type="font/woff2" crossorigin>
   <script>
-    // Before first paint: the saved theme, or the device setting until the toggle is used.
+    // Before first paint: the device's dark/light setting, unless the slider was used since the
+    // device was last in this mode (a choice holds until the device itself switches).
     (function () {
-      var root = document.documentElement, saved = null;
-      try { saved = localStorage.getItem('theme'); } catch (e) {}
-      root.dataset.theme = saved === 'light' || saved === 'dark' ? saved
-        : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      var root = document.documentElement, choice = null;
+      var device = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      try { choice = JSON.parse(localStorage.getItem('theme-choice')); } catch (e) {}
+      root.dataset.theme = choice && choice.device === device && (choice.theme === 'light' || choice.theme === 'dark')
+        ? choice.theme : device;
       if (matchMedia('(prefers-reduced-motion: no-preference)').matches) root.classList.add('motion');
       // The full-screen landing, or the portfolio for any link into the page (#portfolio, #projects…)
       root.classList.add(location.hash.length > 1 && location.hash !== '#top' ? 'is-portfolio' : 'is-landing');
@@ -124,7 +126,7 @@
         <h1 class="tone" tabindex="-1">Akshit Monga</h1>
         <p class="portfolio-intro__text tone">Biomedical engineering graduate and robot operator at Physical Intelligence, applying to Electrical and Computer Engineering master's programs for Fall 2027. I combine hardware and software to change how people use medical devices, and I'm most interested in brain–computer interfaces.</p>
         <div class="portfolio-intro__actions">
-          <button class="btn-primary" id="resumeToggle" type="button" aria-expanded="false" aria-controls="resumeViewer">Resume (PDF)</button>
+          <a class="btn-primary" href="assets/docs/resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
           <a class="photo-link tone" href="https://www.linkedin.com/in/ak-creates/" target="_blank" rel="noopener">LinkedIn</a>
           <a class="photo-link tone" href="https://github.com/akcheeto" target="_blank" rel="noopener">GitHub</a>
           <a class="photo-link tone" href="#contact">Email</a>
@@ -136,11 +138,6 @@
   </header>
 
   <main class="container">
-    <div class="resume-viewer" id="resumeViewer" hidden>
-      <iframe title="Akshit Monga's resume" data-src="assets/docs/resume.pdf"></iframe>
-      <a href="assets/docs/resume.pdf" target="_blank" rel="noopener">Open the PDF in a new tab</a>
-    </div>
-
     <section id="experience" class="section">
       <h2 class="section-title">Experience</h2>
       <div class="exp-list">
@@ -248,7 +245,7 @@
           </div>
           <div class="project-card__body">
             <div class="project-card__head">
-              <h3><button class="project-card__open" type="button" data-modal="modal-biomems">BioMEMS prosthetic hand</button></h3>
+              <h3><button class="project-card__open" type="button" data-project="project-biomems">BioMEMS prosthetic hand</button></h3>
               <span class="chip-oss" data-cat="bio">open source</span>
             </div>
             <p>An EMG-controlled hand: MyoWare sensors on the forearm feed an Arduino that filters the signal in real time and drives a servo for each finger. Over 85% signal-to-motion classification accuracy.</p>
@@ -268,7 +265,7 @@
           </div>
           <div class="project-card__body">
             <div class="project-card__head">
-              <h3><button class="project-card__open" type="button" data-modal="modal-dfx">AI chatbot for design manufacturability</button></h3>
+              <h3><button class="project-card__open" type="button" data-project="project-dfx">AI chatbot for design manufacturability</button></h3>
             </div>
             <p>A RAG assistant I built at Jabil that cut design review time by up to 87%. It answers from 500+ pages of internal manufacturing docs and runs on Azure with Teams integration.</p>
             <ul class="tags">
@@ -287,7 +284,7 @@
           </div>
           <div class="project-card__body">
             <div class="project-card__head">
-              <h3><button class="project-card__open" type="button" data-modal="modal-stent">Coronary stent design and FEA</button></h3>
+              <h3><button class="project-card__open" type="button" data-project="project-stent">Coronary stent design and FEA</button></h3>
             </div>
             <p>Three stent geometries modeled in SolidWorks and run through non-linear FEA in ANSYS. Compared nitinol with Ti-6Al-4V for fatigue life and resin-printed a prototype.</p>
             <ul class="tags">
@@ -305,7 +302,7 @@
           </div>
           <div class="project-card__body">
             <div class="project-card__head">
-              <h3><button class="project-card__open" type="button" data-modal="modal-pfa">PFA catheter design and research</button></h3>
+              <h3><button class="project-card__open" type="button" data-project="project-pfa">PFA catheter design and research</button></h3>
             </div>
             <p>A pulsed field ablation catheter for atrial fibrillation, shaped by interviews with cardiologists and R&amp;D engineers. A flower configuration with contact-force sensing.</p>
             <ul class="tags">
@@ -318,16 +315,12 @@
         </article>
 
         <article class="project-card" id="microneedle-insulin">
-          <div class="project-card__media project-card__media--video">
-            <button class="video-facade" type="button" data-video="Rw4mbitg494" data-title="Microneedle insulin delivery video" aria-label="Play microneedle insulin delivery video">
-              <img src="assets/images/cards/yt-Rw4mbitg494.webp" width="1280" height="720" loading="lazy" alt="">
-              <span class="video-facade__play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-              <span>Microneedle insulin delivery video</span>
-            </button>
+          <div class="project-card__media">
+            <img class="on-white fit-contain" src="assets/images/cards/microneedle-chart.webp" width="1350" height="704" loading="lazy" alt="Chart of insulin concentration over time through a microneedle">
           </div>
           <div class="project-card__body">
             <div class="project-card__head">
-              <h3><button class="project-card__open" type="button" data-modal="modal-microneedle">Microneedle insulin delivery</button></h3>
+              <h3><button class="project-card__open" type="button" data-project="project-microneedle">Microneedle insulin delivery</button></h3>
             </div>
             <p>Simulated insulin delivery from a 256-needle array in COMSOL to tune needle geometry and model diffusion. Validated with 3D-printed prototypes in agarose tissue analogs.</p>
             <ul class="tags">
@@ -343,14 +336,13 @@
         <article class="project-card" id="finger-prosthesis">
           <div class="project-card__media project-card__media--video">
             <button class="video-facade" type="button" data-video="XLHgE2Hd5W0" data-title="Finger prosthesis assembly walkthrough" aria-label="Play assembly walkthrough video">
-              <img src="assets/images/cards/yt-XLHgE2Hd5W0.webp" width="1280" height="720" loading="lazy" alt="">
-              <span class="video-facade__play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+              <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="27" stroke="currentColor" stroke-width="1.5"/><path d="M23 19.5v17l14-8.5-14-8.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
               <span>Assembly walkthrough video</span>
             </button>
           </div>
           <div class="project-card__body">
             <div class="project-card__head">
-              <h3><button class="project-card__open" type="button" data-modal="modal-finger">Finger prosthesis assembly</button></h3>
+              <h3><button class="project-card__open" type="button" data-project="project-finger">Finger prosthesis assembly</button></h3>
               <span class="chip-oss" data-cat="bio">open source</span>
             </div>
             <p>One of my first CAD assemblies, every part modeled from scratch and sized for different fingers. I want to rebuild it at higher fidelity.</p>
@@ -429,7 +421,7 @@
       <h2 class="section-title">Contact</h2>
       <div class="contact__body">
         <p class="contact__lead">Email is the fastest way to reach me.</p>
-        <a class="contact__email" id="emailLink" href="mailto:akshitmonga1@gmail.com" title="Click to copy">akshitmonga1@gmail.com</a>
+        <a class="contact__email" id="emailLink" href="mailto:akshitmonga1@gmail.com" title="Click to copy" data-email="akshitmonga1@gmail.com"><span class="contact__address">akshitmonga1@gmail.com</span><span class="contact__copied" aria-hidden="true"><span class="contact__check">✓</span> Copied</span></a>
         <span class="visually-hidden" id="emailStatus" role="status"></span>
         <div class="contact__links">
           <a href="https://www.linkedin.com/in/ak-creates/" target="_blank" rel="noopener">LinkedIn</a>
@@ -461,17 +453,20 @@
     </span>
   </button>
 
-  <!-- Project modals: text carried over from the previous site -->
-  <dialog class="modal" id="modal-dfx" aria-labelledby="modal-dfx-title">
-    <div class="modal__panel">
-      <button class="modal__close" type="button" aria-label="Close">&times;</button>
-      <div class="modal__head">
-        <h2 id="modal-dfx-title">AI Chatbot for Design Manufacturability</h2>
-        <p class="modal__subtitle">RAG-Powered Knowledge System · Jabil R&amp;D</p>
+  <!-- Project views: each card opens into one of these. Text carried over from the previous site. -->
+  <dialog class="project-view" id="project-dfx" aria-labelledby="project-dfx-title">
+    <div class="project-view__bar">
+      <button class="project-view__back" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>All projects</button>
+    </div>
+    <div class="project-view__body">
+      <img class="project-view__image" src="assets/images/cards/dfx-chatbot.webp" width="1240" height="688" loading="lazy" alt="Screenshot of the design-for-manufacturability chat assistant">
+      <div class="project-view__head">
+        <h2 id="project-dfx-title">AI Chatbot for Design Manufacturability</h2>
+        <p class="project-view__subtitle">RAG-Powered Knowledge System · Jabil R&amp;D</p>
       </div>
       <p>During my R&amp;D internship at Jabil, I led the development of an AI assistant that fundamentally changed how engineers access manufacturing guidelines. The problem was simple: engineers were spending way too long digging through documentation to find design constraints. Our 4-person team built a chatbot that could answer those questions in seconds.</p>
       <p>The system is a full RAG pipeline: we ingested 500+ pages of internal DfX documentation, chunked and embedded them into ChromaDB, and wired it up to GPT-4o through LangChain. Engineers ask a question in natural language, and it pulls the most relevant constraints with source references. We deployed it on Azure with Microsoft Teams integration so it fit into existing workflows.</p>
-      <dl class="modal__stats">
+      <dl class="project-view__stats">
         <div><dt>Faster Design Reviews</dt><dd>87%</dd></div>
         <div><dt>Time Savings (Benchmarked)</dt><dd>70%+</dd></div>
         <div><dt>Pages of Docs Indexed</dt><dd>500+</dd></div>
@@ -488,12 +483,14 @@
     </div>
   </dialog>
 
-  <dialog class="modal" id="modal-biomems" aria-labelledby="modal-biomems-title">
-    <div class="modal__panel">
-      <button class="modal__close" type="button" aria-label="Close">&times;</button>
-      <div class="modal__head">
-        <h2 id="modal-biomems-title">BioMEMs Prosthetic Hand</h2>
-        <p class="modal__subtitle">EMG-Controlled Multi-DOF Prosthetic</p>
+  <dialog class="project-view" id="project-biomems" aria-labelledby="project-biomems-title">
+    <div class="project-view__bar">
+      <button class="project-view__back" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>All projects</button>
+    </div>
+    <div class="project-view__body">
+      <div class="project-view__head">
+        <h2 id="project-biomems-title">BioMEMs Prosthetic Hand</h2>
+        <p class="project-view__subtitle">EMG-Controlled Multi-DOF Prosthetic</p>
       </div>
       <p>I've always been fascinated by brain-computer interfaces. It's what got me into biomedical engineering in the first place. This project was my first real step toward that goal. I built a myoelectric prosthetic hand that reads muscle signals from the forearm and translates them into finger movement.</p>
       <p>The system uses MyoWare surface EMG sensors on the forearm flexor compartment. The raw signals go through real-time filtering (moving average, adaptive hysteresis thresholding) on an Arduino Uno, which maps the processed signals to servo motors controlling individual fingers. The hand itself is fully 3D-printed on my modded Ender 3, with a tendon routing system I iterated on through 10+ design cycles to get the articulation right.</p>
@@ -505,7 +502,7 @@
         <figcaption>EMG Envelope Comparison Across Digits</figcaption>
         <img src="assets/images/cards/emg-envelope.webp" width="1360" height="552" loading="lazy" alt="EMG envelope comparison across digits">
       </figure>
-      <div class="modal__details">
+      <div class="project-view__details">
         <div>
           <h3>What I Built</h3>
           <ul>
@@ -529,19 +526,21 @@
     </div>
   </dialog>
 
-  <dialog class="modal" id="modal-microneedle" aria-labelledby="modal-microneedle-title">
-    <div class="modal__panel">
-      <button class="modal__close" type="button" aria-label="Close">&times;</button>
-      <div class="modal__video">
-        <button class="video-facade" type="button" data-video="Rw4mbitg494" data-title="Microneedle insulin delivery video" aria-label="Play microneedle insulin delivery video">
+  <dialog class="project-view" id="project-microneedle" aria-labelledby="project-microneedle-title">
+    <div class="project-view__bar">
+      <button class="project-view__back" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>All projects</button>
+    </div>
+    <div class="project-view__body">
+      <div class="project-view__video">
+        <button class="video-facade video-facade--thumb" type="button" data-video="Rw4mbitg494" data-title="Microneedle insulin delivery video" aria-label="Play microneedle insulin delivery video">
           <img src="assets/images/cards/yt-Rw4mbitg494.webp" width="1280" height="720" loading="lazy" alt="">
               <span class="video-facade__play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
           <span>Microneedle insulin delivery video</span>
         </button>
       </div>
-      <div class="modal__head">
-        <h2 id="modal-microneedle-title">Microneedle Insulin Delivery</h2>
-        <p class="modal__subtitle">COMSOL Simulation &amp; Prototype Fabrication</p>
+      <div class="project-view__head">
+        <h2 id="project-microneedle-title">Microneedle Insulin Delivery</h2>
+        <p class="project-view__subtitle">COMSOL Simulation &amp; Prototype Fabrication</p>
       </div>
       <p>I modeled microneedle-based insulin delivery in COMSOL Multiphysics, simulating how insulin diffuses through skin layers over time. The goal was to optimize needle geometry for a 256-needle array that delivers a uniform therapeutic dose.</p>
       <p>COMSOL was a beast to learn from scratch. I rebuilt the model at least 10 times over multiple weeks. Some of my most frustrating bugs were solved by toggling a single checkbox I didn't know existed. But the payoff was worth it: satisfying heat maps, validated concentration profiles, and a 3D-printed prototype tested in agarose tissue analogs.</p>
@@ -550,7 +549,7 @@
         <img src="assets/images/cards/microneedle-chart.webp" width="1350" height="704" loading="lazy" alt="Chart of insulin concentration results through a single microneedle over 150 seconds">
       </figure>
       <p>The graph shows concentration at different time intervals as insulin moves vertically through the needle. The 256-needle array configuration ended up being the most efficient for uniform insulin transfer.</p>
-      <div class="modal__details">
+      <div class="project-view__details">
         <div>
           <h3>Key Outcomes</h3>
           <ul>
@@ -573,16 +572,18 @@
     </div>
   </dialog>
 
-  <dialog class="modal" id="modal-stent" aria-labelledby="modal-stent-title">
-    <div class="modal__panel">
-      <button class="modal__close" type="button" aria-label="Close">&times;</button>
-      <div class="modal__head">
-        <h2 id="modal-stent-title">Coronary Stent Design &amp; FEA</h2>
-        <p class="modal__subtitle">Cardiovascular Device Engineering</p>
+  <dialog class="project-view" id="project-stent" aria-labelledby="project-stent-title">
+    <div class="project-view__bar">
+      <button class="project-view__back" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>All projects</button>
+    </div>
+    <div class="project-view__body">
+      <div class="project-view__head">
+        <h2 id="project-stent-title">Coronary Stent Design &amp; FEA</h2>
+        <p class="project-view__subtitle">Cardiovascular Device Engineering</p>
       </div>
       <p>Coronary stents are one of the medical devices that originally inspired me to pursue BME. My team designed and evaluated three stent geometries: diamond mesh, auxetic, and twisted-link, then ran non-linear FEA to simulate balloon angioplasty loading conditions.</p>
       <p>We compared nitinol and Ti-6Al-4V for fatigue life and radial strength, achieving &gt;2.0 safety factors and &gt;20% peak stress reduction through geometry optimization. I also fabricated a prototype using resin stereolithography and mechanically tested it on an Instron.</p>
-      <div class="modal__gallery modal__gallery--2">
+      <div class="project-view__gallery project-view__gallery--2">
         <figure>
           <img src="assets/images/cards/stent-1.webp" width="1360" height="802" loading="lazy" alt="FEA stress plot of a hexagonal stent">
           <figcaption>Hexagonal stent under simulated balloon angioplasty loads</figcaption>
@@ -592,7 +593,7 @@
           <figcaption>Diamond mesh stent under applied loads</figcaption>
         </figure>
       </div>
-      <div class="modal__gallery modal__gallery--3">
+      <div class="project-view__gallery project-view__gallery--3">
         <figure>
           <img src="assets/images/stent-3.png" width="784" height="590" loading="lazy" alt="Stress-strain curves comparing stent materials">
           <figcaption>Material stress-strain comparison</figcaption>
@@ -617,16 +618,18 @@
     </div>
   </dialog>
 
-  <dialog class="modal" id="modal-pfa" aria-labelledby="modal-pfa-title">
-    <div class="modal__panel">
-      <button class="modal__close" type="button" aria-label="Close">&times;</button>
-      <img class="modal__image" src="assets/images/cards/pfa-catheter.webp" width="1360" height="1088" loading="lazy" alt="Concept model of a flower-configuration PFA catheter tip">
-      <div class="modal__head">
-        <h2 id="modal-pfa-title">PFA Catheter Design &amp; Research</h2>
-        <p class="modal__subtitle">Next-Generation Cardiac Ablation</p>
+  <dialog class="project-view" id="project-pfa" aria-labelledby="project-pfa-title">
+    <div class="project-view__bar">
+      <button class="project-view__back" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>All projects</button>
+    </div>
+    <div class="project-view__body">
+      <img class="project-view__image" src="assets/images/cards/pfa-catheter.webp" width="1360" height="1088" loading="lazy" alt="Concept model of a flower-configuration PFA catheter tip">
+      <div class="project-view__head">
+        <h2 id="project-pfa-title">PFA Catheter Design &amp; Research</h2>
+        <p class="project-view__subtitle">Next-Generation Cardiac Ablation</p>
       </div>
       <p>This project was a deep dive into Pulsed Field Ablation technology for treating atrial fibrillation. I conducted extensive research into the current catheter market, interviewed cardiologists, R&amp;D engineers, and regulatory experts, and used that insight to design a novel flower-configuration catheter with integrated contact-force sensing.</p>
-      <div class="modal__details">
+      <div class="project-view__details">
         <div>
           <h3>Research &amp; Design</h3>
           <ul>
@@ -656,22 +659,24 @@
     </div>
   </dialog>
 
-  <dialog class="modal" id="modal-finger" aria-labelledby="modal-finger-title">
-    <div class="modal__panel">
-      <button class="modal__close" type="button" aria-label="Close">&times;</button>
-      <div class="modal__video">
-        <button class="video-facade" type="button" data-video="XLHgE2Hd5W0" data-title="Finger prosthesis assembly walkthrough" aria-label="Play assembly walkthrough video">
+  <dialog class="project-view" id="project-finger" aria-labelledby="project-finger-title">
+    <div class="project-view__bar">
+      <button class="project-view__back" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>All projects</button>
+    </div>
+    <div class="project-view__body">
+      <div class="project-view__video">
+        <button class="video-facade video-facade--thumb" type="button" data-video="XLHgE2Hd5W0" data-title="Finger prosthesis assembly walkthrough" aria-label="Play assembly walkthrough video">
           <img src="assets/images/cards/yt-XLHgE2Hd5W0.webp" width="1280" height="720" loading="lazy" alt="">
               <span class="video-facade__play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
           <span>Assembly walkthrough video</span>
         </button>
       </div>
-      <div class="modal__head">
-        <h2 id="modal-finger-title">Finger Prosthesis Assembly</h2>
-        <p class="modal__subtitle">3D CAD Modeling Project</p>
+      <div class="project-view__head">
+        <h2 id="project-finger-title">Finger Prosthesis Assembly</h2>
+        <p class="project-view__subtitle">3D CAD Modeling Project</p>
       </div>
       <p>This was one of my first full assemblies from scratch. I modeled every piece, added variable lengths and sizes, and put together the full assembly. It's rudimentary, but I'm fond of it. Prosthetics are something I want to work on long-term, and this was where it started. I'd love to revisit this with significantly better CAD skills.</p>
-      <div class="modal__details">
+      <div class="project-view__details">
         <div>
           <h3>What I Did</h3>
           <ul>

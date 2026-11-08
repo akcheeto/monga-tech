@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Page not found · Akshit Monga</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="/assets/favicon-64.png" type="image/png">
+  <script>
+    // Same theme rule as the home page: the device setting, unless the slider was used since the
+    // device was last in this mode.
+    (function () {
+      var root = document.documentElement, choice = null;
+      var device = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      try { choice = JSON.parse(localStorage.getItem('theme-choice')); } catch (e) {}
+      root.dataset.theme = choice && choice.device === device && (choice.theme === 'light' || choice.theme === 'dark')
+        ? choice.theme : device;
+    })();
+  </script>
+  <!-- Absolute paths: this page is served for any missing URL, at any depth -->
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .not-found {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      padding-top: 48px;
+      padding-bottom: 48px;
+    }
+
+    .not-found h1 {
+      color: var(--heading);
+      font-size: clamp(32px, 24px + 2.5vw, 48px);
+      line-height: 1.1;
+      letter-spacing: -.03em;
+    }
+
+    .not-found p { max-width: 60ch; color: var(--secondary); }
+
+    .not-found__links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 28px;
+    }
+
+    .not-found .btn-primary { background: var(--heading); color: var(--bg); }
+    .not-found__links a:not(.btn-primary) { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main class="not-found container">
+    <h1>Page not found</h1>
+    <p>There's nothing at this address. It may have moved when the site was rebuilt. Everything is on the home page.</p>
+    <div class="not-found__links">
+      <a class="btn-primary" href="/#portfolio">Go to the portfolio</a>
+      <a href="/#projects">See projects</a>
+      <a href="/">Home</a>
+    </div>
+  </main>
+</body>
+</html>

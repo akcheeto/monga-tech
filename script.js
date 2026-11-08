@@ -28,16 +28,27 @@ var spring = (function () {
   var photo = document.querySelector('.hero__photo img');
 
   /* ---------- Theme ----------
-     The inline script in <head> picks the first theme. A choice made with the toggle is saved;
-     until then the page follows the device setting, live. */
+     The page loads in the device's dark/light setting. A choice made with the slider is saved
+     with the device's mode at that moment, and holds (across reloads and visits) until the device
+     itself switches mode; then the device setting wins again and the choice is dropped. The inline
+     script in <head> applies the same rule before first paint. */
   function currentTheme() { return root.dataset.theme === 'light' ? 'light' : 'dark'; }
+  function deviceTheme() { return systemLight.matches ? 'light' : 'dark'; }
 
-  function savedTheme() {
-    try {
-      var theme = localStorage.getItem('theme');
-      return theme === 'light' || theme === 'dark' ? theme : null;
-    } catch (e) { return null; }
+  function saveChoice(theme) {
+    try { localStorage.setItem('theme-choice', JSON.stringify({ theme: theme, device: deviceTheme() })); } catch (e) {}
   }
+
+  function dropChoice() {
+    try { localStorage.removeItem('theme-choice'); } catch (e) {}
+  }
+
+  // Tidy up: the old always-wins setting, and a choice made while the device was in the other mode.
+  try {
+    localStorage.removeItem('theme');
+    var stored = JSON.parse(localStorage.getItem('theme-choice'));
+    if (stored && stored.device !== deviceTheme()) dropChoice();
+  } catch (e) {}
 
   function applyTheme(theme) {
     root.dataset.theme = theme;
@@ -124,7 +135,7 @@ var spring = (function () {
   // photo gets up to 100ms to arrive; it is usually fetched already (see warmOtherPhoto).
   // Reduced motion keeps the fade: only movement is removed.
   function chooseTheme(theme) {
-    try { localStorage.setItem('theme', theme); } catch (e) {}
+    saveChoice(theme);
     toggle.dataset.target = theme;
     toggle.setAttribute('aria-checked', String(theme === 'dark'));
     if (!document.startViewTransition) {
@@ -141,6 +152,27 @@ var spring = (function () {
   if (toggle) {
     var drag = null;
     var ignoreClick = false;
+    var knob = toggle.querySelector('.theme-toggle__knob');
+
+    // Let go of a dragged knob and it carries on at the speed it was moving, settling on the
+    // Throw spring (0.45s, bounce 0.15). The spring is stepped here because it has to start at
+    // the release velocity, which a CSS curve can't take.
+    var throwKnob = function (fromX, toX, velocity) {
+      if (reducedMotion.matches || !knob.animate) return;
+      var w = 2 * Math.PI / 0.45;
+      var z = 0.85;
+      var wd = w * Math.sqrt(1 - z * z);
+      var d0 = fromX - toX;
+      var b = (velocity + z * w * d0) / wd;
+      var frames = [];
+      for (var t = 0; t < 1.5; t += 1 / 60) {
+        var d = Math.exp(-z * w * t) * (d0 * Math.cos(wd * t) + b * Math.sin(wd * t));
+        frames.push({ transform: 'translateX(' + (toX + d).toFixed(2) + 'px)' });
+        if (t > 0.1 && Math.abs(d) < 0.2) break;
+      }
+      frames.push({ transform: 'translateX(' + toX + 'px)' });
+      knob.animate(frames, { duration: (frames.length - 1) * 1000 / 60, easing: 'linear' });
+    };
 
     toggle.addEventListener('pointerenter', warmOtherPhoto);
     toggle.addEventListener('focus', warmOtherPhoto);
@@ -152,7 +184,8 @@ var spring = (function () {
         id: event.pointerId,
         startX: event.clientX,
         from: toggle.getAttribute('aria-checked') === 'true' ? KNOB_TRAVEL : 0,
-        x: null
+        x: null,
+        samples: []
       };
       toggle.classList.add('is-pressed'); // the knob turns into a clear lens
       toggle.setPointerCapture(event.pointerId);
@@ -163,6 +196,8 @@ var spring = (function () {
       var dx = event.clientX - drag.startX;
       if (drag.x === null && Math.abs(dx) < 4) return;
       drag.x = Math.max(0, Math.min(KNOB_TRAVEL, drag.from + dx));
+      drag.samples.push({ x: drag.x, t: event.timeStamp });
+      if (drag.samples.length > 6) drag.samples.shift();
       toggle.classList.add('is-dragging');
       toggle.style.setProperty('--drag-x', drag.x + 'px');
     });
@@ -170,14 +205,25 @@ var spring = (function () {
     var release = function (event) {
       if (!drag || event.pointerId !== drag.id) return;
       var x = drag.x;
+      // Release speed (px/s) over the last ~80ms of the drag
+      var velocity = 0;
+      var recent = drag.samples.filter(function (sample) { return event.timeStamp - sample.t < 80; });
+      if (recent.length > 1) {
+        var first = recent[0];
+        var last = recent[recent.length - 1];
+        if (last.t > first.t) velocity = (last.x - first.x) / (last.t - first.t) * 1000;
+      }
       drag = null;
       toggle.classList.remove('is-pressed', 'is-dragging');
       toggle.style.removeProperty('--drag-x');
       if (x === null) return; // a tap: the click handler toggles
-      // A drag: the side the knob was let go on wins, and the click that follows is ignored.
+      // A drag: where the knob was heading wins (a flick carries it over), and the click that
+      // follows is ignored.
       ignoreClick = true;
       setTimeout(function () { ignoreClick = false; }, 0);
-      var theme = x > KNOB_TRAVEL / 2 ? 'dark' : 'light';
+      var heading = x + velocity * 0.1;
+      var theme = heading > KNOB_TRAVEL / 2 ? 'dark' : 'light';
+      throwKnob(x, theme === 'dark' ? KNOB_TRAVEL : 0, velocity);
       if (theme !== currentTheme()) chooseTheme(theme);
     };
     toggle.addEventListener('pointerup', release);
@@ -195,8 +241,10 @@ var spring = (function () {
   else window.addEventListener('load', function () { setTimeout(showGrain, 0); });
 
   applyTheme(currentTheme());
+  // The device switched mode: it wins over any earlier choice.
   systemLight.addEventListener('change', function () {
-    if (!savedTheme()) applyTheme(systemLight.matches ? 'light' : 'dark');
+    dropChoice();
+    if (deviceTheme() !== currentTheme()) applyTheme(deviceTheme());
   });
 
   /* ---------- Landing and portfolio views ----------
@@ -211,7 +259,6 @@ var spring = (function () {
     var landingLayer = hero.querySelector('.hero-layer--landing');
     var landingName = hero.querySelector('.landing__name');
     var introName = hero.querySelector('.portfolio-intro h1');
-    var morphing = false;
 
     var inPortfolio = function () { return root.classList.contains('is-portfolio'); };
     var hashWantsPortfolio = function () { return location.hash.length > 1 && location.hash !== '#top'; };
@@ -258,73 +305,111 @@ var spring = (function () {
       });
     };
 
-    var setView = function (portfolio) {
-      if (morphing || portfolio === inPortfolio()) return Promise.resolve();
+    // The view being shown, or being morphed to.
+    var target = function () { return morph ? morph.portfolio : inPortfolio(); };
+    var morph = null; // { portfolio, animations, done } while the views are crossing
+
+    var swap = function (portfolio, focusFollows) {
+      root.classList.toggle('is-portfolio', portfolio);
+      root.classList.toggle('is-landing', !portfolio);
+      if (focusFollows) (portfolio ? introName : landingName).focus({ preventScroll: true });
+      updateNav();
+    };
+
+    var outgoingHasFocus = function (portfolio) {
       var outgoing = portfolio ? landingLayer : hero.querySelector('.hero-layer--portfolio');
-      var focusFollows = outgoing.contains(document.activeElement) || nav.contains(document.activeElement);
-      var swap = function () {
-        root.classList.toggle('is-portfolio', portfolio);
-        root.classList.toggle('is-landing', !portfolio);
-        if (focusFollows) (portfolio ? introName : landingName).focus({ preventScroll: true });
-        updateNav();
-      };
+      return outgoing.contains(document.activeElement) || nav.contains(document.activeElement);
+    };
+
+    var setView = function (portfolio) {
+      // Mid-morph and asked for the other view: turn around from where it is on screen. The
+      // animations run back from their current point and --p's CSS transition reverses from its
+      // current value, so nothing jumps.
+      if (morph) {
+        if (morph.portfolio !== portfolio) {
+          morph.portfolio = portfolio;
+          swap(portfolio, outgoingHasFocus(portfolio));
+          morph.animations.forEach(function (animation) { animation.reverse(); });
+        }
+        return morph.done;
+      }
+      if (portfolio === inPortfolio()) return Promise.resolve();
+      var focusFollows = outgoingHasFocus(portfolio);
 
       if (!hero.animate) {
-        swap();
+        swap(portfolio, focusFollows);
         return Promise.resolve();
       }
 
+      morph = { portfolio: portfolio, animations: [] };
+      root.classList.add('is-morphing'); // both views laid out and visible while they cross
+      var finish = function () {
+        root.classList.remove('is-morphing');
+        morph = null;
+        updateNav();
+        updateIntroTones();
+      };
+
       // Reduced motion: nothing moves or resizes, the two views cross-fade on Snap.
       if (reducedMotion.matches) {
-        morphing = true;
-        root.classList.add('is-morphing');
-        swap();
+        swap(portfolio, focusFollows);
         if (portfolio) updateIntroTones(1);
-        return new Promise(function (resolve) {
-          setTimeout(function () {
-            root.classList.remove('is-morphing');
-            morphing = false;
-            resolve();
-          }, spring('snap').ms);
+        morph.done = new Promise(function (resolve) {
+          setTimeout(function () { finish(); resolve(); }, spring('snap').ms);
         });
+        return morph.done;
       }
 
-      morphing = true;
       var fromHeight = hero.offsetHeight;
-      root.classList.add('is-morphing'); // both views laid out and visible while they cross
       var names = portfolio ? glide(landingName, introName) : glide(introName, landingName);
-      swap();
+      swap(portfolio, focusFollows);
       var toHeight = hero.offsetHeight;
       if (portfolio) updateIntroTones(1); // measured on the final layout, so the text fades in right
-      var animations = names.concat(hero.animate(
+      morph.animations = names.concat(hero.animate(
         [{ height: fromHeight + 'px' }, { height: toHeight + 'px' }],
         { duration: UNFOLD.ms, easing: UNFOLD.ease }
       ));
       // A short landing (phone landscape) may have been scrolled; settle at the top with the morph.
       if (portfolio && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
 
-      return Promise.all(animations.map(function (animation) { return animation.finished; })).then(function () {
-        root.classList.remove('is-morphing');
-        morphing = false;
-        updateNav();
-        updateIntroTones();
-      });
+      morph.done = Promise.all(morph.animations.map(function (animation) { return animation.finished; })).then(finish);
+      return morph.done;
     };
 
     var openPortfolio = function () {
-      if (morphing || inPortfolio()) return;
+      if (target()) return;
       history.pushState(null, '', '#portfolio');
       setView(true);
     };
 
     var openLanding = function () {
-      if (morphing || !inPortfolio()) return;
+      if (!target()) return;
       history.pushState(null, '', location.pathname + location.search);
       scrollToTop().then(function () { setView(false); });
     };
 
+    // Scrolling down on the landing opens the portfolio too: a wheel or trackpad, or the scroll
+    // keys. If the landing is taller than the window (zoomed in), it scrolls to its end first.
+    var landingAtEnd = function () {
+      return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    };
+
+    window.addEventListener('wheel', function (event) {
+      if (target() || event.ctrlKey || event.deltaY <= 4 || !landingAtEnd()) return;
+      openPortfolio();
+    }, { passive: true });
+
+    window.addEventListener('keydown', function (event) {
+      if (target() || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      var keys = { ArrowDown: 1, PageDown: 1, End: 1, ' ': 1 };
+      if (!keys[event.key] || !landingAtEnd()) return;
+      if (event.key === ' ' && event.target.closest && event.target.closest('a, button')) return; // Space presses those
+      event.preventDefault();
+      openPortfolio();
+    });
+
     hero.addEventListener('click', function (event) {
-      if (inPortfolio() || !landingLayer.contains(event.target)) return;
+      if (target() || !landingLayer.contains(event.target)) return;
       var control = event.target.closest('a, button');
       if (control && !control.hasAttribute('data-morph')) return; // Resume, LinkedIn, GitHub open as links
       if (control) {
@@ -340,7 +425,7 @@ var spring = (function () {
     // touch-action: pinch-zoom, so the swipe doesn't also try to scroll the page.
     var swipe = null;
     landingLayer.addEventListener('touchstart', function (event) {
-      swipe = !inPortfolio() && event.touches.length === 1
+      swipe = !target() && event.touches.length === 1
         ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
     }, { passive: true });
     landingLayer.addEventListener('touchmove', function (event) {
@@ -363,7 +448,7 @@ var spring = (function () {
     // Back and Forward: morph to whichever view the URL now asks for, then find the section.
     window.addEventListener('popstate', function () {
       var portfolio = hashWantsPortfolio();
-      if (portfolio === inPortfolio()) return;
+      if (portfolio === target()) return;
       var section = portfolio && location.hash !== '#portfolio' &&
         document.getElementById(decodeURIComponent(location.hash.slice(1)));
       (portfolio ? setView(true) : scrollToTop().then(function () { return setView(false); })).then(function () {
@@ -564,8 +649,8 @@ var spring = (function () {
   }
 })();
 
-// Portfolio sections: phone menu, project modals, video facades,
-// resume viewer and the copy-email link.
+// Portfolio sections: scroll reveals, phone menu, video facades, project views and the
+// copy-email link.
 (function () {
   'use strict';
 
@@ -681,180 +766,149 @@ var spring = (function () {
     facade.addEventListener('click', function () { playVideo(facade); });
   });
 
-  /* ---------- Project modals ---------- */
-  var openDialog = null;
-  var openerButton = null;
-  var closing = false;
+  /* ---------- Project views ----------
+     A project opens into its own full-page view. The card unfolds into it (Unfold): the view is
+     clipped to the card's box and opens out to the whole window while its content fades in, and
+     closing folds it back into the card on the same spring. Each project has a link, its card's
+     id: opening a project puts that link in the address bar (a history entry, so Back closes it),
+     and loading the link lands on the card. A close asked for mid-unfold turns it around. */
+  var UNFOLD = spring('unfold');
+  var openView = null; // { dialog, opener, animations, closing }
 
   function lockScroll() {
     var scrollbar = window.innerWidth - document.documentElement.clientWidth;
-    document.documentElement.classList.add('modal-open');
+    document.documentElement.classList.add('view-open');
     document.body.style.paddingRight = scrollbar ? scrollbar + 'px' : '';
   }
 
   function unlockScroll() {
-    document.documentElement.classList.remove('modal-open');
+    document.documentElement.classList.remove('view-open');
     document.body.style.paddingRight = '';
   }
 
-  // Each project has a link: its card's id. Opening a project puts that link in the address bar
-  // (a history entry, so Back closes it); loading the link lands on the card.
   function cardFor(dialog) {
-    var opener = document.querySelector('[data-modal="' + dialog.id + '"]');
+    var opener = document.querySelector('[data-project="' + dialog.id + '"]');
     return opener && opener.closest('.project-card');
   }
 
-  // A centred card: the backdrop fades on Snap, the panel rises 16px on Glide as it fades in on
-  // Snap, and leaves the same way. Closing doesn't wait for the settle: the dialog goes at Snap's
-  // visual duration, when the fade has all but finished.
-  function openModal(dialog, opener, fromHistory) {
-    if (openDialog) return;
+  // The card's box as a clip on the full-window view
+  function cardClip(card) {
+    var r = card.getBoundingClientRect();
+    return 'inset(' + r.top + 'px ' + (window.innerWidth - r.right) + 'px ' +
+      (window.innerHeight - r.bottom) + 'px ' + r.left + 'px round 16px)';
+  }
+
+  function unfold(dialog, card) {
+    var body = dialog.querySelectorAll('.project-view__bar, .project-view__body');
+    var timing = { duration: UNFOLD.ms, easing: UNFOLD.ease };
+    if (!motion || !card) {
+      // Reduced motion: no unfolding, the view fades in on Snap
+      return [dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SNAP.ms, easing: SNAP.ease })];
+    }
+    var animations = [dialog.animate([{ clipPath: cardClip(card) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], timing)];
+    // Content fades in once the view has opened out a quarter of the way (offsets are spring progress)
+    Array.prototype.forEach.call(body, function (part) {
+      animations.push(part.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 0, offset: .25 }, { opacity: 1, transform: 'none' }], timing));
+    });
+    return animations;
+  }
+
+  // Closing: the same spring, folding the view back into the card while its content fades (Snap).
+  function fold(dialog, card) {
+    var body = dialog.querySelectorAll('.project-view__bar, .project-view__body');
+    var keep = { duration: UNFOLD.ms, easing: UNFOLD.ease, fill: 'forwards' };
+    if (!motion || !card) {
+      return [dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SNAP.ms, easing: SNAP.ease, fill: 'forwards' })];
+    }
+    var animations = [dialog.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: cardClip(card) }], keep)];
+    Array.prototype.forEach.call(body, function (part) {
+      animations.push(part.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SNAP.ms, easing: SNAP.ease, fill: 'forwards' }));
+    });
+    return animations;
+  }
+
+  function openProject(dialog, opener, fromHistory) {
+    if (openView) {
+      // Asked to reopen the one that's folding away: turn it around.
+      if (openView.dialog === dialog && openView.closing) {
+        openView.closing = false;
+        openView.animations.forEach(function (animation) { animation.reverse(); });
+      }
+      return;
+    }
     stopVideos();
-    openDialog = dialog;
-    openerButton = opener;
     lockScroll();
     dialog.showModal();
     dialog.scrollTop = 0;
     var card = cardFor(dialog);
-    if (!fromHistory && card) history.pushState({ modal: dialog.id }, '', '#' + card.id);
-    var panel = dialog.querySelector('.modal__panel');
-    dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SNAP.ms, easing: SNAP.ease });
-    panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SNAP.ms, easing: SNAP.ease });
-    if (motion) panel.animate([{ transform: 'translateY(16px)' }, { transform: 'none' }], { duration: GLIDE.ms, easing: GLIDE.ease });
+    if (!fromHistory && card) history.pushState({ project: dialog.id }, '', '#' + card.id);
+    openView = { dialog: dialog, opener: opener, closing: false, animations: unfold(dialog, card) };
   }
 
-  function closeModal(fromHistory) {
-    if (!openDialog || closing) return;
-    var dialog = openDialog;
+  function closeProject(fromHistory) {
+    if (!openView || openView.closing) return;
+    var view = openView;
     // Opened from this page: step back through history, and popstate closes it from there.
-    if (fromHistory !== true && history.state && history.state.modal === dialog.id) {
+    if (fromHistory !== true && history.state && history.state.project === view.dialog.id) {
       history.back();
       return;
     }
-    closing = true;
-    var panel = dialog.querySelector('.modal__panel');
-    var exits = [
-      dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SNAP.ms, easing: SNAP.ease, fill: 'forwards' }),
-      panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SNAP.ms, easing: SNAP.ease, fill: 'forwards' })
-    ];
-    if (motion) exits.push(panel.animate([{ transform: 'none' }, { transform: 'translateY(16px)' }], { duration: GLIDE.ms, easing: GLIDE.ease, fill: 'forwards' }));
-    setTimeout(function () {
-      dialog.close();
-      exits.forEach(function (exit) { exit.cancel(); });
-    }, SNAP.visual);
+    view.closing = true;
+    var done = function () {
+      if (!view.closing) return; // reopened meanwhile
+      view.dialog.close();
+      view.animations.forEach(function (animation) { animation.cancel(); });
+    };
+    var running = view.animations.some(function (animation) { return animation.playState === 'running'; });
+    if (running) {
+      // Still unfolding: fold back from where it is, and close when it's back in the card.
+      view.animations.forEach(function (animation) { animation.reverse(); });
+      Promise.all(view.animations.map(function (animation) { return animation.finished; })).then(done);
+      return;
+    }
+    view.animations = fold(view.dialog, cardFor(view.dialog));
+    // Gone once it has visually folded away; the spring's tail doesn't hold anything up.
+    setTimeout(done, motion ? UNFOLD.visual : SNAP.visual);
   }
 
   window.addEventListener('popstate', function () {
-    var wanted = history.state && history.state.modal;
-    if (openDialog && openDialog.id !== wanted) closeModal(true);
-    else if (!openDialog && wanted) {
+    var wanted = history.state && history.state.project;
+    if (openView && openView.dialog.id !== wanted) closeProject(true);
+    else if (wanted && (!openView || openView.closing)) {
       var dialog = document.getElementById(wanted);
-      if (dialog) openModal(dialog, document.querySelector('[data-modal="' + wanted + '"]'), true);
+      if (dialog) openProject(dialog, document.querySelector('[data-project="' + wanted + '"]'), true);
     }
   });
 
-  // Runs for every way a dialog can close, including the browser's own Esc handling.
-  function onDialogClosed() {
-    closing = false;
+  // Runs for every way a view can close, including the browser's own Esc handling.
+  function onViewClosed() {
+    var opener = openView && openView.opener;
     stopVideos();
     unlockScroll();
-    openDialog = null;
-    if (openerButton) openerButton.focus();
-    openerButton = null;
-  }
-
-  function focusableIn(dialog) {
-    return Array.prototype.filter.call(
-      dialog.querySelectorAll('a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'),
-      function (el) { return el.offsetParent !== null; }
-    );
+    openView = null;
+    if (opener) opener.focus({ preventScroll: true });
   }
 
   document.querySelectorAll('.project-card__open').forEach(function (button) {
     button.addEventListener('click', function () {
-      openModal(document.getElementById(button.dataset.modal), button);
+      openProject(document.getElementById(button.dataset.project), button);
     });
   });
 
-  document.querySelectorAll('.modal').forEach(function (dialog) {
-    dialog.addEventListener('close', onDialogClosed);
-
+  document.querySelectorAll('.project-view').forEach(function (dialog) {
+    dialog.addEventListener('close', onViewClosed);
     dialog.addEventListener('cancel', function (event) {
       event.preventDefault();
-      closeModal();
+      closeProject();
     });
-
-    // The dialog element itself is the backdrop; the panel covers the rest.
-    dialog.addEventListener('click', function (event) {
-      if (event.target === dialog) closeModal();
-    });
-
-    dialog.querySelector('.modal__close').addEventListener('click', closeModal);
-
-    // Keep Tab inside the panel instead of letting it reach the browser's own UI.
-    dialog.addEventListener('keydown', function (event) {
-      if (event.key !== 'Tab') return;
-      var items = focusableIn(dialog);
-      if (!items.length) return;
-      var first = items[0];
-      var last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    });
+    dialog.querySelector('.project-view__back').addEventListener('click', closeProject);
   });
 
-  /* ---------- Resume viewer ---------- */
-  var resumeToggle = document.getElementById('resumeToggle');
-  var resumeViewer = document.getElementById('resumeViewer');
-
-  var resumeAnimation = null;
-
-  resumeToggle.addEventListener('click', function () {
-    var open = resumeToggle.getAttribute('aria-expanded') === 'true';
-    if (resumeAnimation) resumeAnimation.cancel();
-
-    if (open) {
-      if (motion) {
-        resumeAnimation = resumeViewer.animate(
-          [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-10px)' }],
-          { duration: SNAP.visual, easing: SNAP.ease, fill: 'forwards' }
-        );
-        var closingAnimation = resumeAnimation;
-        closingAnimation.onfinish = function () {
-          resumeViewer.hidden = true;
-          closingAnimation.cancel();
-        };
-      } else {
-        resumeViewer.hidden = true;
-      }
-    } else {
-      var frame = resumeViewer.querySelector('iframe');
-      if (!frame.getAttribute('src')) frame.src = frame.dataset.src;
-      resumeViewer.hidden = false;
-      if (motion) {
-        resumeAnimation = resumeViewer.animate(
-          [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }],
-          { duration: GLIDE.ms, easing: GLIDE.ease }
-        );
-      }
-      setTimeout(function () {
-        resumeViewer.scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'center' });
-      }, motion ? 200 : 0);
-    }
-
-    resumeToggle.setAttribute('aria-expanded', String(!open));
-    resumeToggle.textContent = open ? 'Resume (PDF)' : 'Hide resume';
-  });
-
-  /* ---------- Copy email ---------- */
+  /* ---------- Copy email ----------
+     The address cross-fades into "✓ Copied" in place (Snap, the check on Pop) for 3 seconds. */
   var emailLink = document.getElementById('emailLink');
   var emailStatus = document.getElementById('emailStatus');
-  var emailAddress = emailLink.textContent;
+  var emailAddress = emailLink.dataset.email;
   var emailTimer = null;
 
   // navigator.clipboard only exists on secure origins, so plain http needs the fallback.
@@ -882,18 +936,19 @@ var spring = (function () {
   emailLink.addEventListener('click', function (event) {
     event.preventDefault();
     copyText(emailAddress).then(function () {
-      emailLink.textContent = 'Copied!';
       emailLink.classList.add('is-copied');
       emailStatus.textContent = 'Email address copied';
       clearTimeout(emailTimer);
       emailTimer = setTimeout(function () {
-        emailLink.textContent = emailAddress;
         emailLink.classList.remove('is-copied');
         emailStatus.textContent = '';
-      }, 1500);
+      }, 3000);
     }).catch(function () {
       // Copying isn't possible here, so fall back to the mail app.
       window.location.href = emailLink.href;
     });
   });
+
+  // iOS Safari only applies :active (the press feedback) when a touch listener exists.
+  document.addEventListener('touchstart', function () {}, { passive: true });
 })();

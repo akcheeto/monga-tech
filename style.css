@@ -100,7 +100,13 @@ img, svg { display: block; max-width: 100%; }
 
 h1, h2, h3, h4, p, ul { margin: 0; }
 
-a { color: var(--link); }
+a {
+  color: var(--link);
+  transition: color var(--snap-ms) var(--snap), opacity var(--snap-ms) var(--snap);
+}
+
+/* Every press shows at once (Snap): text links fade, buttons also shrink a little */
+a:active { opacity: .7; }
 
 :focus-visible {
   outline: 2px solid var(--focus);
@@ -205,7 +211,19 @@ a { color: var(--link); }
   text-decoration: none;
   text-shadow: none;
   cursor: pointer;
-  transition: background-color var(--snap-ms) var(--snap);
+  transition:
+    background-color var(--snap-ms) var(--snap),
+    color var(--snap-ms) var(--snap),
+    opacity var(--snap-ms) var(--snap),
+    scale var(--snap-ms) var(--snap);
+}
+
+.btn-primary:active,
+.site-nav__toggle:active { opacity: .85; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-primary:active,
+  .site-nav__toggle:active { scale: .96; }
 }
 
 .photo-link {
@@ -490,7 +508,9 @@ html:not(.is-portfolio) .site-nav,
 .is-morphing main,
 .is-morphing .site-footer { display: block; }
 
-.is-morphing .hero-layer { pointer-events: none; }
+/* While the views cross, the one on its way out ignores clicks; the incoming one works at once */
+.is-portfolio.is-morphing .hero-layer--landing,
+.is-landing.is-morphing .hero-layer--portfolio { pointer-events: none; }
 
 /* Landing text fades out over the first 45%, portfolio text fades in over the last 45%. The two
    names are animated separately by script.js so one glides into the other. */
@@ -789,7 +809,6 @@ html:not(.is-portfolio) .site-nav,
 
   --panel: #141F23;
   --facade-bg: #18252A;
-  --modal-backdrop: rgba(0, 0, 0, .7);
   --hover-shadow: rgba(0, 0, 0, .4);
   --soft-shadow: rgba(0, 0, 0, .25);
   --hover-border: rgba(255, 255, 255, .24);
@@ -815,7 +834,6 @@ html:not(.is-portfolio) .site-nav,
 
   --panel: #F7F9F7;
   --facade-bg: #DDE4DF;
-  --modal-backdrop: rgba(15, 26, 25, .55);
   --hover-shadow: rgba(19, 32, 31, .18);
   --soft-shadow: rgba(19, 32, 31, .10);
   --hover-border: rgba(19, 32, 31, .32);
@@ -996,6 +1014,7 @@ html:not(.is-portfolio) .site-nav,
   background: none;
   color: var(--ink-heading);
   cursor: pointer;
+  transition: opacity var(--snap-ms) var(--snap), scale var(--snap-ms) var(--snap);
 }
 
 .site-nav__toggle svg { filter: drop-shadow(0 1px 2px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-a))); }
@@ -1016,6 +1035,7 @@ html:not(.is-portfolio) .site-nav,
 }
 
 .portfolio-intro h1 {
+  width: fit-content; /* the cloud behind it follows the text, not the full-width box */
   color: var(--ink-heading);
   font-size: clamp(36px, 27.8px + 2.56vw, 56px);
   line-height: 1.05;
@@ -1024,6 +1044,7 @@ html:not(.is-portfolio) .site-nav,
 }
 
 .portfolio-intro__text {
+  width: fit-content;
   max-width: 640px;
   color: var(--ink-text);
   font-size: 17px;
@@ -1047,34 +1068,6 @@ html:not(.is-portfolio) .site-nav,
 .portfolio-intro__actions .btn-primary {
   padding: 0 22px;
   font-size: 15px;
-}
-
-/* ---------- Resume viewer ---------- */
-.resume-viewer {
-  max-width: 900px;
-  margin: 40px auto 0;
-  padding: clamp(12px, 2.5vw, 30px);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-}
-
-.resume-viewer iframe {
-  display: block;
-  width: 100%;
-  height: min(800px, 80dvh);
-  margin-bottom: 8px;
-  border: 0;
-  border-radius: 10px;
-  background: #FFFFFF;
-}
-
-.resume-viewer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 14px;
-  text-underline-offset: 4px;
 }
 
 /* ---------- Sections ---------- */
@@ -1170,7 +1163,7 @@ html:not(.is-portfolio) .site-nav,
 }
 
 .exp-card__role {
-  color: var(--link);
+  color: var(--text);
   font-size: 16px;
   line-height: 1.4;
   font-weight: 600;
@@ -1195,12 +1188,12 @@ html:not(.is-portfolio) .site-nav,
 .exp-card__bullets li { padding-left: 6px; }
 
 /* ---------- Projects ----------
-   One project per row, full width: media on the left, the write-up on the right from 900px,
-   stacked on narrower screens. Each card has an id, so /#coronary-stent lands on it. */
+   A 2-column grid. Each card has an id, so /#coronary-stent lands on it, and opens into its own
+   project view (see "Project view"). */
 .project-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
 }
 
 .project-card {
@@ -1213,7 +1206,10 @@ html:not(.is-portfolio) .site-nav,
   border: 1px solid var(--border);
   border-radius: 16px;
   scroll-margin-top: 88px; /* clear of the compact header */
-  transition: border-color var(--snap-ms) var(--snap), background-color var(--snap-ms) var(--snap);
+  transition:
+    border-color var(--snap-ms) var(--snap),
+    background-color var(--snap-ms) var(--snap),
+    opacity var(--snap-ms) var(--snap);
 }
 
 /* Arriving from a project link: a ring says which card it was, then fades */
@@ -1224,16 +1220,12 @@ html:not(.is-portfolio) .site-nav,
 
 .project-card:target { animation: linked-card 2.2s var(--snap) .4s backwards; }
 
-.project-card__media {
-  position: relative;
-  height: 300px;
-}
+/* Pressed: a card only fades */
+.project-card:has(.project-card__open:active) { opacity: .85; }
 
 .project-card__media img {
-  position: absolute;
-  inset: 0;
   width: 100%;
-  height: 100%;
+  height: 300px;
   object-fit: cover;
 }
 
@@ -1242,9 +1234,9 @@ html:not(.is-portfolio) .site-nav,
 .project-card__media img.fit-contain { object-fit: contain; }
 
 .project-card__media--video {
-  z-index: 1; /* above the card's stretched button, so playing doesn't open the modal */
-  height: auto;
-  aspect-ratio: 16 / 9;
+  position: relative;
+  z-index: 1; /* above the card's stretched button, so playing doesn't open the project */
+  height: 300px;
 }
 
 .project-card__media--video iframe {
@@ -1254,42 +1246,37 @@ html:not(.is-portfolio) .site-nav,
   border: 0;
 }
 
-@media (min-width: 900px) {
-  .project-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  }
-
-  .project-card__media {
-    height: auto;
-    min-height: 340px;
-  }
-
-  .project-card__media--video { aspect-ratio: auto; }
-
-  .project-card__body {
-    justify-content: center;
-    padding: 36px 40px;
-  }
+.video-facade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--facade-bg);
+  color: var(--secondary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: opacity var(--snap-ms) var(--snap);
 }
 
-/* Click to play: YouTube's own thumbnail (served from here) until then */
-.video-facade {
+.video-facade:active { opacity: .85; }
+.video-facade:focus-visible { outline-offset: -4px; }
+
+/* In a project view: YouTube's own thumbnail (served from here) until play */
+.video-facade--thumb {
   position: relative;
   display: grid;
   place-items: center;
-  width: 100%;
-  height: 100%;
   padding: 0;
   overflow: hidden;
-  border: 0;
-  background: var(--facade-bg);
   color: #FFFFFF;
-  font: inherit;
-  cursor: pointer;
 }
 
-.video-facade img {
+.video-facade--thumb img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1297,14 +1284,14 @@ html:not(.is-portfolio) .site-nav,
   object-fit: cover;
 }
 
-.video-facade > span:not(.video-facade__play) { display: none; } /* the button's label says it */
+.video-facade--thumb > span:not(.video-facade__play) { display: none; } /* the button's label says it */
 
 .video-facade__play {
   position: relative;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 72px;
+  height: 72px;
   padding-left: 3px;
   border-radius: 999px;
   background: rgba(15, 24, 27, .62);
@@ -1315,16 +1302,12 @@ html:not(.is-portfolio) .site-nav,
 }
 
 @media (hover: hover) {
-  .video-facade:hover .video-facade__play { background: rgba(15, 24, 27, .78); }
+  .video-facade--thumb:hover .video-facade__play { background: rgba(15, 24, 27, .78); }
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .video-facade:hover .video-facade__play { scale: 1.06; }
+@media (prefers-reduced-motion: no-preference) {
+  .video-facade--thumb:active .video-facade__play { scale: .96; }
 }
-
-.video-facade:active .video-facade__play { scale: .96; }
-
-.video-facade:focus-visible { outline-offset: -4px; }
 
 .project-card__body {
   display: flex;
@@ -1441,7 +1424,35 @@ html:not(.is-portfolio) .site-nav,
   cursor: pointer;
 }
 
-.contact__email.is-copied { color: var(--cat-bio-text); }
+/* Copy: the address cross-fades into "✓ Copied" in place (Snap), the check pops in (Pop). Both
+   sit in the same grid cell, so the link keeps the address's width and nothing shifts. */
+.contact__email { display: inline-grid; }
+.contact__address,
+.contact__copied {
+  grid-area: 1 / 1;
+  transition: opacity var(--snap-ms) var(--snap);
+}
+
+.contact__copied {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  opacity: 0;
+}
+
+.contact__check {
+  display: inline-block;
+  scale: .4;
+  transition: scale var(--pop-ms) var(--pop);
+}
+
+.contact__email.is-copied .contact__address { opacity: 0; }
+.contact__email.is-copied .contact__copied { opacity: 1; }
+.contact__email.is-copied .contact__check { scale: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .contact__check { scale: 1; transition: none; }
+}
 
 .contact__links {
   display: flex;
@@ -1486,8 +1497,12 @@ html:not(.is-portfolio) .site-nav,
   .site-footer a:hover { color: var(--text); }
 }
 
-/* ---------- Project modal ---------- */
-.modal {
+/* ---------- Project view ----------
+   A project opens into its own full-page view, at the project's link: the card unfolds from
+   where it sits into the page (script.js, on Unfold). There is no backdrop to click: "All
+   projects", Esc or Back closes it, so the view is the only thing that scrolls (no
+   click-to-dismiss layer wrapped around a scrolling area). */
+.project-view {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -1495,102 +1510,119 @@ html:not(.is-portfolio) .site-nav,
   max-width: none;
   max-height: none;
   margin: 0;
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  padding: 0;
   border: 0;
-  background: var(--modal-backdrop);
+  background: var(--panel);
   color: var(--text);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.modal[open] { display: flex; }
-.modal::backdrop { background: transparent; }
+.project-view::backdrop { background: transparent; }
 
-.modal__panel {
-  position: relative;
-  width: 100%;
-  max-width: 860px;
-  height: fit-content;
-  margin: auto;
-  padding: clamp(20px, 4vw, 36px);
+.project-view__bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
-  flex-direction: column;
-  gap: 18px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  align-items: center;
+  padding: calc(8px + env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) 8px max(var(--gutter), env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border-bottom: 1px solid var(--border);
 }
 
-.modal__close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 1;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel);
-  color: var(--heading);
+.project-view__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-left: -10px;
+  padding: 0 16px 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--link);
   font: inherit;
-  font-size: 24px;
-  line-height: 1;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color var(--snap-ms) var(--snap),
+    opacity var(--snap-ms) var(--snap),
+    scale var(--snap-ms) var(--snap);
 }
 
 @media (hover: hover) {
-  .modal__close:hover { color: var(--link); }
+  .project-view__back:hover { background: var(--surface); }
 }
 
-.modal__head { padding-right: 44px; }
+.project-view__back:active { opacity: .85; }
 
-/* Media first: the close button sits over it, so the head text no longer needs the gap */
-.modal__video + .modal__head,
-.modal__image + .modal__head { padding-right: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .project-view__back:active { scale: .96; }
+}
 
-.modal__head h2 {
+/* Wider than the old popup: media runs the full width, prose keeps a readable line length */
+.project-view__body {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px max(var(--gutter), env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.project-view__body > p,
+.project-view__details { max-width: 75ch; }
+
+.project-view__head h2 {
   color: var(--heading);
-  font-size: clamp(22px, 19px + 1vw, 28px);
-  line-height: 1.2;
+  font-size: clamp(26px, 20px + 1.6vw, 40px);
+  line-height: 1.15;
   font-weight: 700;
   letter-spacing: -.02em;
 }
 
-.modal__subtitle {
-  margin-top: 6px;
-  color: var(--link);
+.project-view__subtitle {
+  margin-top: 8px;
+  color: var(--secondary);
   font-weight: 600;
 }
 
-.modal__image {
+.project-view__image {
   width: 100%;
   height: auto;
-  border-radius: 10px;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--surface);
 }
 
-.modal__video {
+.project-view__video {
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
-.modal__video iframe {
+.project-view__video iframe {
   display: block;
   width: 100%;
   height: 100%;
   border: 0;
 }
 
-.modal figure { margin: 0; }
+.project-view figure { margin: 0; }
 
-.modal figure img {
+.project-view figure img {
   width: 100%;
   height: auto;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
-.modal figcaption {
+.project-view figcaption {
   margin: 8px 0;
   color: var(--secondary);
   font-size: 13px;
@@ -1598,56 +1630,56 @@ html:not(.is-portfolio) .site-nav,
   text-align: center;
 }
 
-.modal__gallery {
+.project-view__gallery {
   display: grid;
-  gap: 20px;
+  gap: 24px;
 }
 
-.modal__gallery--2 { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
-.modal__gallery--3 { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+.project-view__gallery--2 { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+.project-view__gallery--3 { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
 
-.modal__stats {
+.project-view__stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 15px;
+  gap: 16px;
   margin: 0;
-  padding: 20px;
+  padding: 24px;
   background: var(--surface);
   border-radius: 12px;
   text-align: center;
 }
 
-.modal__stats div { display: flex; flex-direction: column; }
+.project-view__stats div { display: flex; flex-direction: column; }
 
-.modal__stats dd {
+.project-view__stats dd {
   order: -1; /* the number reads above its label; the markup keeps dt before dd */
   margin: 0;
-  color: var(--link);
-  font-size: clamp(20px, 16px + 1.5vw, 28px);
+  color: var(--heading);
+  font-size: clamp(22px, 16px + 1.5vw, 32px);
   line-height: 1.3;
   font-weight: 700;
 }
 
-.modal__stats dt {
+.project-view__stats dt {
   color: var(--secondary);
   font-size: 13px;
   line-height: 1.4;
 }
 
-.modal__details {
+.project-view__details {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-  gap: 18px 28px;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 20px 32px;
 }
 
-.modal__details h3 {
+.project-view__details h3 {
   margin-bottom: 10px;
   color: var(--heading);
   font-size: 16px;
   font-weight: 700;
 }
 
-.modal__details ul {
+.project-view__details ul {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1655,12 +1687,16 @@ html:not(.is-portfolio) .site-nav,
   list-style-type: '–';
 }
 
-.modal__details li { padding-left: 6px; }
+.project-view__details li { padding-left: 6px; }
 
-/* Scroll lock while a modal is open */
-html.modal-open { overflow: hidden; }
+/* The page behind doesn't scroll while a project is open */
+html.view-open { overflow: hidden; }
 
 /* ---------- Responsive ---------- */
+@media (max-width: 999.98px) {
+  .project-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 899.98px) {
   .skill-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -1750,7 +1786,7 @@ html.modal-open { overflow: hidden; }
 
   .site-footer__inner { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 
-  .modal__stats {
+  .project-view__stats {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
@@ -1785,20 +1821,21 @@ html.modal-open { overflow: hidden; }
       transform var(--snap-ms) var(--snap),
       box-shadow var(--snap-ms) var(--snap),
       border-color var(--snap-ms) var(--snap),
-      background-color var(--snap-ms) var(--snap);
+      background-color var(--snap-ms) var(--snap),
+      opacity var(--snap-ms) var(--snap);
   }
 
   .project-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-4px) scale(1.02);
     box-shadow: 0 12px 24px var(--hover-shadow);
   }
 
-  .project-card:active { transform: none; }
+  .project-card:has(.project-card__open:active) { transform: none; }
 }
 
 /* ---------- Print ---------- */
 @media print {
-  .grain, .site-nav, .modal { display: none; }
+  .grain, .site-nav, .project-view { display: none; }
   .is-landing main, .is-landing .site-footer { display: block; }
   .motion .section-title, .motion .exp-card, .motion .project-card, .motion .skill-card, .motion .contact__body { opacity: 1 !important; }
 }
