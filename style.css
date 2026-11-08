@@ -35,9 +35,29 @@
   --gutter: clamp(20px, 4vw, 48px);
   /* Room the floating theme toggle needs at the bottom-right; 0 once the content column clears it */
   --toggle-clear: max(0px, calc(112px - (100vw - min(100vw, 1400px)) / 2 - var(--gutter)));
-  --ease-out-cubic: cubic-bezier(.215, .61, .355, 1);
-  --ease-out-quad: cubic-bezier(.25, .46, .45, .94);
-  --ease-in-cubic: cubic-bezier(.55, .055, .675, .19);
+
+  /* Motion: the springs from web-motion-and-ui-principles.md, as CSS curves. Each --name is the
+     spring sampled into linear(); --name-ms is how long it takes to settle completely (the
+     visual duration in the comment is when it looks done, used to chain what follows).
+     Snap: presses, hovers, fades, colors, toggles, underlines. Glide: things moving to a new
+     place. Pop: the only one that bounces, for something lifting or confirming. Unfold:
+     something opening into its parts (the landing opening into the portfolio). */
+  --snap: linear(0, 0.023, 0.079, 0.154, 0.237, 0.321, 0.404, 0.481, 0.552, 0.615, 0.672, 0.722, 0.765, 0.802, 0.834, 0.861, 0.884, 0.903, 0.92, 0.933, 0.945, 0.954, 0.962, 0.969, 0.975, 0.979, 0.983, 0.986, 0.988, 0.991, 0.992, 0.994, 0.995, 0.996, 0.997, 0.997, 0.998, 0.998, 0.999, 0.999, 1);
+  --snap-ms: 368ms; /* 0.25s visual, bounce 0 */
+  --glide: linear(0, 0.023, 0.079, 0.153, 0.236, 0.321, 0.403, 0.481, 0.551, 0.615, 0.672, 0.721, 0.764, 0.801, 0.833, 0.86, 0.884, 0.903, 0.919, 0.933, 0.945, 0.954, 0.962, 0.969, 0.974, 0.979, 0.983, 0.986, 0.988, 0.991, 0.992, 0.994, 0.995, 0.996, 0.997, 0.997, 0.998, 0.998, 0.998, 0.999, 1);
+  --glide-ms: 662ms; /* 0.45s visual, bounce 0 */
+  --throw: linear(0, 0.021, 0.075, 0.149, 0.234, 0.323, 0.411, 0.496, 0.574, 0.645, 0.708, 0.763, 0.811, 0.851, 0.885, 0.912, 0.935, 0.953, 0.968, 0.979, 0.987, 0.994, 0.999, 1.002, 1.004, 1.005, 1.006, 1.006, 1.006, 1.006, 1.005, 1.005, 1.004, 1.004, 1.003, 1.003, 1.002, 1.002, 1.002, 1.001, 1);
+  --throw-ms: 628ms; /* 0.45s visual, bounce 0.15 */
+  --pop: linear(0, 0.029, 0.104, 0.205, 0.32, 0.438, 0.551, 0.655, 0.746, 0.824, 0.888, 0.939, 0.978, 1.006, 1.026, 1.038, 1.044, 1.046, 1.045, 1.042, 1.037, 1.032, 1.026, 1.021, 1.016, 1.012, 1.008, 1.005, 1.003, 1.001, 1, 0.999, 0.998, 0.998, 0.998, 0.998, 0.998, 0.998, 0.999, 0.999, 1);
+  --pop-ms: 574ms; /* 0.35s visual, bounce 0.3 */
+  --sweep: linear(0, 0.023, 0.079, 0.153, 0.236, 0.321, 0.403, 0.48, 0.551, 0.615, 0.671, 0.721, 0.764, 0.801, 0.833, 0.86, 0.883, 0.903, 0.919, 0.933, 0.945, 0.954, 0.962, 0.969, 0.974, 0.979, 0.983, 0.986, 0.988, 0.99, 0.992, 0.994, 0.995, 0.996, 0.997, 0.997, 0.998, 0.998, 0.998, 0.999, 1);
+  --sweep-ms: 1323ms; /* 0.9s visual, bounce 0 */
+  --float: linear(0, 0.023, 0.079, 0.153, 0.236, 0.321, 0.403, 0.48, 0.551, 0.615, 0.671, 0.721, 0.764, 0.801, 0.833, 0.86, 0.883, 0.903, 0.919, 0.933, 0.945, 0.954, 0.962, 0.969, 0.974, 0.979, 0.983, 0.986, 0.988, 0.99, 0.992, 0.994, 0.995, 0.996, 0.997, 0.997, 0.998, 0.998, 0.998, 0.999, 1);
+  --float-ms: 1911ms; /* 1.3s visual, bounce 0 */
+  --unfold: linear(0, 0.023, 0.079, 0.153, 0.236, 0.321, 0.403, 0.48, 0.551, 0.615, 0.671, 0.721, 0.764, 0.801, 0.833, 0.86, 0.883, 0.903, 0.919, 0.933, 0.945, 0.954, 0.962, 0.969, 0.974, 0.979, 0.983, 0.986, 0.988, 0.99, 0.992, 0.994, 0.995, 0.996, 0.997, 0.997, 0.998, 0.998, 0.998, 0.999, 1);
+  --unfold-ms: 1176ms; /* 0.8s visual, bounce 0 */
+  --burst: linear(0, 0.023, 0.079, 0.154, 0.237, 0.322, 0.404, 0.481, 0.552, 0.616, 0.672, 0.722, 0.765, 0.802, 0.834, 0.861, 0.884, 0.903, 0.92, 0.933, 0.945, 0.954, 0.962, 0.969, 0.975, 0.979, 0.983, 0.986, 0.988, 0.991, 0.992, 0.994, 0.995, 0.996, 0.997, 0.997, 0.998, 0.998, 0.999, 0.999, 1);
+  --burst-ms: 265ms; /* 0.18s visual, bounce 0 */
 }
 
 :root[data-theme="light"] {
@@ -185,7 +205,7 @@ a { color: var(--link); }
   text-decoration: none;
   text-shadow: none;
   cursor: pointer;
-  transition: background-color 200ms;
+  transition: background-color var(--snap-ms) var(--snap);
 }
 
 .photo-link {
@@ -221,7 +241,7 @@ a { color: var(--link); }
   width: 0;
   height: 2px;
   background: var(--underline, var(--link));
-  transition: width 300ms var(--ease-out-cubic);
+  transition: width var(--snap-ms) var(--snap);
 }
 
 @media (hover: hover) {
@@ -408,8 +428,8 @@ a { color: var(--link); }
 }
 
 :root {
-  --morph-duration: 850ms;
-  --morph-ease: cubic-bezier(.65, 0, .25, 1);
+  --morph-duration: var(--unfold-ms);
+  --morph-ease: var(--unfold);
 }
 
 .combo-hero {
@@ -458,7 +478,10 @@ html:not(.is-portfolio) .site-nav,
 .is-landing main,
 .is-landing .site-footer { display: none; }
 
-.is-landing .hero-layer--landing { cursor: pointer; } /* anywhere on it opens the portfolio */
+.is-landing .hero-layer--landing {
+  cursor: pointer; /* anywhere on it opens the portfolio */
+  touch-action: pinch-zoom; /* a swipe up opens it too (script.js); pinch zoom still works */
+}
 .is-landing { overscroll-behavior: none; }
 
 .is-morphing .hero-layer,
@@ -493,8 +516,12 @@ html:not(.is-portfolio) .site-nav,
   .portfolio-intro__actions { translate: 0 calc((1 - var(--p)) * 20px); }
 }
 
+/* Reduced motion: no movement, the views just cross-fade on Snap */
 @media (prefers-reduced-motion: reduce) {
-  .combo-hero { transition: none; }
+  :root {
+    --morph-duration: var(--snap-ms);
+    --morph-ease: var(--snap);
+  }
 }
 
 .combo-hero .grain { z-index: 3; } /* over the text in both views */
@@ -565,7 +592,7 @@ html:not(.is-portfolio) .site-nav,
     inset 0 0 0 1px var(--rim),
     0 8px 24px var(--drop),
     0 1px 3px var(--drop);
-  transition: background-color 300ms;
+  transition: background-color var(--snap-ms) var(--snap);
 }
 
 /* Specular sheen across the top half */
@@ -588,7 +615,7 @@ html:not(.is-portfolio) .site-nav,
   height: 15px;
   margin-top: -7.5px;
   color: var(--icon);
-  transition: opacity 250ms;
+  transition: opacity var(--snap-ms) var(--snap);
 }
 
 /* The track shows the theme you'd switch to; the knob shows the current one */
@@ -613,17 +640,17 @@ html:not(.is-portfolio) .site-nav,
     inset 0 -1px 2px rgba(0, 0, 0, .1);
   transform: translateX(calc(var(--on) * var(--travel)));
   transition:
-    transform 420ms cubic-bezier(.3, 1.45, .5, 1),
-    scale 260ms cubic-bezier(.3, 1.45, .5, 1),
-    background-color 200ms,
-    box-shadow 200ms;
+    transform var(--snap-ms) var(--snap),
+    scale var(--pop-ms) var(--pop),
+    background-color var(--snap-ms) var(--snap),
+    box-shadow var(--snap-ms) var(--snap);
 }
 
 .theme-toggle__glyph {
   grid-area: 1 / 1;
   width: 15px;
   height: 15px;
-  transition: opacity 200ms;
+  transition: opacity var(--snap-ms) var(--snap);
 }
 
 .theme-toggle__glyph--moon { opacity: var(--on); }
@@ -646,20 +673,26 @@ html:not(.is-portfolio) .site-nav,
 
 .theme-toggle.is-dragging .theme-toggle__knob {
   transform: translateX(var(--drag-x));
-  transition: scale 260ms, background-color 200ms, box-shadow 200ms;
+  transition: scale var(--pop-ms) var(--pop), background-color var(--snap-ms) var(--snap), box-shadow var(--snap-ms) var(--snap);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-toggle__knob { transition: background-color 150ms, box-shadow 150ms; }
+  .theme-toggle__knob { transition: background-color var(--snap-ms) var(--snap), box-shadow var(--snap-ms) var(--snap); }
   .theme-toggle.is-pressed .theme-toggle__knob { scale: none; }
 }
 
-/* The page cross-fade; the knob already moved, so it isn't animated twice */
+/* The theme cross-fade starts on the click, on Snap. The switch keeps its own layer, live, so
+   its knob slides while the page fades instead of being cross-faded with itself. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 320ms;
-  animation-timing-function: ease;
+  animation-duration: var(--snap-ms);
+  animation-timing-function: var(--snap);
 }
+
+.theme-toggle { view-transition-name: theme-toggle; }
+::view-transition-old(theme-toggle) { display: none; }
+::view-transition-new(theme-toggle) { animation: none; }
+::view-transition-group(theme-toggle) { animation: none; }
 
 @media print {
   .theme-toggle { display: none; }
@@ -702,12 +735,12 @@ html:not(.is-portfolio) .site-nav,
   html { scroll-behavior: smooth; }
 
   .landing-nav,
-  .site-nav { animation: nav-slide 350ms var(--ease-out-cubic) backwards; }
+  .site-nav { animation: nav-slide var(--glide-ms) var(--glide) backwards; }
 
-  .site-nav__home img { animation: fade-in 300ms var(--ease-out-quad) 100ms backwards; }
+  .site-nav__home img { animation: fade-in var(--snap-ms) var(--snap) 100ms backwards; }
 
   .landing-nav li,
-  .site-nav__links li { animation: link-in 300ms var(--ease-out-quad) backwards; }
+  .site-nav__links li { animation: link-in var(--glide-ms) var(--glide) backwards; }
 
   .landing-nav li:nth-child(1), .site-nav__links li:nth-child(1) { animation-delay: 150ms; }
   .landing-nav li:nth-child(2), .site-nav__links li:nth-child(2) { animation-delay: 200ms; }
@@ -715,13 +748,13 @@ html:not(.is-portfolio) .site-nav,
   .landing-nav li:nth-child(4), .site-nav__links li:nth-child(4) { animation-delay: 300ms; }
 
   .landing__name,
-  .portfolio-intro h1 { animation: rise-15 450ms var(--ease-out-cubic) 200ms backwards; }
+  .portfolio-intro h1 { animation: rise-15 var(--glide-ms) var(--glide) 200ms backwards; }
 
   .landing__desc,
-  .portfolio-intro__text { animation: rise-10 400ms var(--ease-out-cubic) 300ms backwards; }
+  .portfolio-intro__text { animation: rise-10 var(--glide-ms) var(--glide) 300ms backwards; }
 
   .landing__actions > *,
-  .portfolio-intro__actions > * { animation: button-in 350ms var(--ease-out-cubic) 500ms backwards; }
+  .portfolio-intro__actions > * { animation: button-in var(--glide-ms) var(--glide) 500ms backwards; }
 }
 
 /* Reduced motion: no transforms, staggers or twinkle; hover changes color only */
@@ -796,19 +829,20 @@ html:not(.is-portfolio) .site-nav,
 [data-cat='infra'] { --c: var(--cat-infra); --c-text: var(--cat-infra-text); }
 
 /* ---------- Header ---------- */
-/* The slot keeps the nav's room at the top of the portfolio header; the nav itself is fixed */
+/* The slot keeps the nav's room at the top of the portfolio header */
 .site-nav-slot {
   flex: none;
   height: calc(112px + env(safe-area-inset-top));
 }
 
-/* Fixed header: logo, name and section links. Their colors follow what is behind them.
-   script.js sets two numbers:
-   --over  how much of the nav still has the photo behind it: 1 on the photo, 0 on the page.
-   --tone  per group (logo and name, links, menu button), from the brightness of the photo
-           right behind it: 1 = light text for a dark patch, 0 = dark text for a bright one.
-   Colors, glow and logo mix between on-photo and page colors by those amounts, and a frosted
-   backdrop fades in with the page. */
+/* ---------- Text that adapts to the photo behind it ----------
+   Used by the header groups (logo and name, links, menu button) and the portfolio intro.
+   script.js measures the photo right behind each .tone element and sets:
+   --tone   1 = light text for a dark patch, 0 = dark text for a bright one (never between)
+   --cloud  how strong a soft cloud of the opposite color has to be behind it to reach about
+            5:1 where neither text color does alone; 0 where the text already reads
+   --over   (the header only) 1 while the photo is behind it, 0 once the page is: colors then
+            mix over to the page colors. Everything fades on Snap. */
 @property --tone {
   syntax: '<number>';
   inherits: true;
@@ -827,62 +861,29 @@ html:not(.is-portfolio) .site-nav,
   initial-value: 0;
 }
 
-.site-nav {
-  --over: 1;
-  --glass: 0;
-  --bar-tone: 1;
-  --page-logo: 1; /* the logo file is white */
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  padding-top: calc(28px + env(safe-area-inset-top));
-  padding-bottom: 28px;
-  transition:
-    --p var(--morph-duration) var(--morph-ease),
-    --over 300ms ease,
-    --glass 300ms ease,
-    --bar-tone 350ms ease,
-    padding 300ms var(--ease-out-cubic);
-}
-
-[data-theme="light"] .site-nav { --page-logo: .12; --bar-tone: 0; }
-
-.site-nav__home,
-.site-nav__links,
-.site-nav__toggle {
+.tone {
   --tone: 1;
+  --cloud: 0;
   --tone-heading: color-mix(in srgb, #F2F5F6 calc(var(--tone) * 100%), #13201F);
   --tone-text: color-mix(in srgb, #E6ECEE calc(var(--tone) * 100%), #13201F);
   --tone-underline: color-mix(in srgb, #9FD0E8 calc(var(--tone) * 100%), #1F5F78);
-  --nav-heading: color-mix(in srgb, var(--tone-heading) calc(var(--over) * 100%), var(--heading));
-  --nav-text: color-mix(in srgb, var(--tone-text) calc(var(--over) * 100%), var(--text));
+  --ink-heading: color-mix(in srgb, var(--tone-heading) calc(var(--over) * 100%), var(--heading));
+  --ink-text: color-mix(in srgb, var(--tone-text) calc(var(--over) * 100%), var(--text));
   --underline: color-mix(in srgb, var(--tone-underline) calc(var(--over) * 100%), var(--link));
   --focus: var(--underline);
   /* dark shadow under light text, white glow around dark text; gone over the page */
   --shade: calc(255 - 255 * var(--tone));
   --glow-a: calc(var(--over) * (.41 - .08 * var(--tone)));
   --glow-b: calc(var(--over) * (.45 - .09 * var(--tone)));
+  position: relative;
+  isolation: isolate; /* keeps the cloud above the photo, under the text */
   text-shadow:
     0 1px 2px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-a)),
     0 4px 17px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-b));
-  transition: --tone 350ms ease;
+  transition: --tone var(--snap-ms) var(--snap);
 }
 
-/* Where the photo behind a group is mid-bright and neither text color reaches 4.5:1 alone,
-   a soft cloud of the opposite color sits behind it, as on the landing. script.js sets --cloud
-   to the strength the measured pixels need; 0 where the text already reads. */
-.site-nav__home,
-.site-nav__links,
-.site-nav__toggle {
-  position: relative;
-  --cloud: 0;
-}
-
-.site-nav__home::before,
-.site-nav__links::before,
-.site-nav__toggle::before {
+.tone::before {
   content: '';
   position: absolute;
   inset: -14px -28px;
@@ -890,18 +891,43 @@ html:not(.is-portfolio) .site-nav,
   background: radial-gradient(closest-side, rgb(var(--shade) var(--shade) var(--shade)), transparent);
   filter: blur(10px);
   opacity: calc(var(--cloud) * var(--over));
-  transition: opacity 350ms ease;
+  transition: opacity var(--snap-ms) var(--snap);
   pointer-events: none;
 }
 
-/* Before script.js has looked at the photo: the top of each photo */
-[data-theme="light"] .site-nav__home,
-[data-theme="light"] .site-nav__links,
-[data-theme="light"] .site-nav__toggle { --tone: 0; }
+/* Before script.js has looked at the photo: the light photo's sky is bright */
+[data-theme="light"] .site-nav .tone { --tone: 0; }
 
-/* Frosted glass once the page moves, so nothing scrolling underneath fights the nav text.
-   On the photo it is a blurred patch of the photo, tinted toward the text's opposite; on the
-   page it turns page-colored. */
+/* Sticky header: logo, name and section links. It sits in the page flow (its negative margin
+   lets the photo run up under it), so it moves with the page when the browser bounces at the
+   top. --shrink (0 at the top, 1 after 48px of scroll) follows the scroll position exactly. */
+.site-nav {
+  --over: 1;
+  --glass: 0;
+  --shrink: 0;
+  --bar-tone: 1;
+  --page-logo: 1; /* the logo file is white */
+  --nav-pad: calc(28px - 22px * var(--shrink));
+  --nav-logo: calc(56px - 12px * var(--shrink));
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  overflow-x: clip; /* the clouds behind the edge groups stay on screen */
+  margin-bottom: calc(-2 * var(--nav-pad) - var(--nav-logo) - env(safe-area-inset-top));
+  padding-top: calc(var(--nav-pad) + env(safe-area-inset-top));
+  padding-bottom: var(--nav-pad);
+  transition:
+    --p var(--morph-duration) var(--morph-ease),
+    --over var(--snap-ms) var(--snap),
+    --glass var(--snap-ms) var(--snap),
+    --bar-tone var(--snap-ms) var(--snap);
+}
+
+[data-theme="light"] .site-nav { --page-logo: .12; --bar-tone: 0; }
+
+/* Frosted glass once something is under it, so nothing scrolling underneath fights the nav
+   text. On the photo it is a blurred patch of the photo, tinted toward the text's opposite; on
+   the page it turns page-colored. */
 .site-nav::before {
   --bar-shade: calc(255 - 255 * var(--bar-tone));
   content: '';
@@ -918,13 +944,7 @@ html:not(.is-portfolio) .site-nav,
   pointer-events: none;
 }
 
-/* Compact once the page moves */
-.site-nav.is-compact {
-  --glass: 1;
-  padding-top: calc(6px + env(safe-area-inset-top));
-  padding-bottom: 6px;
-}
-
+.site-nav.is-scrolled { --glass: 1; }
 
 .site-nav__inner {
   position: relative;
@@ -939,24 +959,18 @@ html:not(.is-portfolio) .site-nav,
   align-items: center;
   gap: 12px;
   min-height: 44px;
-  color: var(--nav-heading);
+  color: var(--ink-heading);
   font-size: 16px;
   font-weight: 700;
   text-decoration: none;
 }
 
 .site-nav__home img {
-  width: 56px;
-  height: 56px;
+  width: var(--nav-logo);
+  height: var(--nav-logo);
   filter:
     brightness(calc(var(--over) * (.12 + .88 * var(--tone)) + (1 - var(--over)) * var(--page-logo)))
     drop-shadow(0 1px 3px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-a)));
-  transition: width 300ms var(--ease-out-cubic), height 300ms var(--ease-out-cubic);
-}
-
-.site-nav.is-compact .site-nav__home img {
-  width: 44px;
-  height: 44px;
 }
 
 .site-nav__links {
@@ -968,7 +982,7 @@ html:not(.is-portfolio) .site-nav,
 }
 
 .site-nav__links .nav-link {
-  color: var(--nav-text);
+  color: var(--ink-text);
   font-size: 15px;
   font-weight: 500;
 }
@@ -980,19 +994,15 @@ html:not(.is-portfolio) .site-nav,
   padding: 10px;
   border: 0;
   background: none;
-  color: var(--nav-heading);
+  color: var(--ink-heading);
   cursor: pointer;
 }
 
 .site-nav__toggle svg { filter: drop-shadow(0 1px 2px rgb(var(--shade) var(--shade) var(--shade) / var(--glow-a))); }
 
-@media (prefers-reduced-motion: reduce) {
-  .site-nav, .site-nav__home, .site-nav__links, .site-nav__toggle, .site-nav__home img { transition: none; }
-}
-
 @media (hover: hover) {
-  .site-nav__home:hover { color: var(--nav-heading); }
-  .site-nav__links .nav-link:hover { color: var(--nav-text); }
+  .site-nav__home:hover { color: var(--ink-heading); }
+  .site-nav__links .nav-link:hover { color: var(--ink-text); }
 }
 
 .portfolio-intro {
@@ -1006,7 +1016,7 @@ html:not(.is-portfolio) .site-nav,
 }
 
 .portfolio-intro h1 {
-  color: var(--photo-heading);
+  color: var(--ink-heading);
   font-size: clamp(36px, 27.8px + 2.56vw, 56px);
   line-height: 1.05;
   font-weight: 700;
@@ -1015,7 +1025,7 @@ html:not(.is-portfolio) .site-nav,
 
 .portfolio-intro__text {
   max-width: 640px;
-  color: var(--photo-text);
+  color: var(--ink-text);
   font-size: 17px;
   line-height: 1.65;
 }
@@ -1026,6 +1036,12 @@ html:not(.is-portfolio) .site-nav,
   align-items: center;
   gap: 12px 28px;
   font-size: 15px;
+}
+
+.portfolio-intro .photo-link { color: var(--ink-text); }
+
+@media (hover: hover) {
+  .portfolio-intro .photo-link:hover { color: var(--ink-text); text-decoration-thickness: 2px; }
 }
 
 .portfolio-intro__actions .btn-primary {
@@ -1178,11 +1194,13 @@ html:not(.is-portfolio) .site-nav,
 
 .exp-card__bullets li { padding-left: 6px; }
 
-/* ---------- Projects ---------- */
+/* ---------- Projects ----------
+   One project per row, full width: media on the left, the write-up on the right from 900px,
+   stacked on narrower screens. Each card has an id, so /#coronary-stent lands on it. */
 .project-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
 }
 
 .project-card {
@@ -1194,12 +1212,28 @@ html:not(.is-portfolio) .site-nav,
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
-  transition: border-color 200ms, background-color 200ms;
+  scroll-margin-top: 88px; /* clear of the compact header */
+  transition: border-color var(--snap-ms) var(--snap), background-color var(--snap-ms) var(--snap);
+}
+
+/* Arriving from a project link: a ring says which card it was, then fades */
+@keyframes linked-card {
+  0%, 60% { box-shadow: 0 0 0 2px var(--link); }
+  100% { box-shadow: 0 0 0 2px transparent; }
+}
+
+.project-card:target { animation: linked-card 2.2s var(--snap) .4s backwards; }
+
+.project-card__media {
+  position: relative;
+  height: 300px;
 }
 
 .project-card__media img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 300px;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -1208,9 +1242,9 @@ html:not(.is-portfolio) .site-nav,
 .project-card__media img.fit-contain { object-fit: contain; }
 
 .project-card__media--video {
-  position: relative;
   z-index: 1; /* above the card's stretched button, so playing doesn't open the modal */
-  height: 300px;
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
 
 .project-card__media--video iframe {
@@ -1220,21 +1254,75 @@ html:not(.is-portfolio) .site-nav,
   border: 0;
 }
 
+@media (min-width: 900px) {
+  .project-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+
+  .project-card__media {
+    height: auto;
+    min-height: 340px;
+  }
+
+  .project-card__media--video { aspect-ratio: auto; }
+
+  .project-card__body {
+    justify-content: center;
+    padding: 36px 40px;
+  }
+}
+
+/* Click to play: YouTube's own thumbnail (served from here) until then */
 .video-facade {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
   height: 100%;
+  padding: 0;
+  overflow: hidden;
   border: 0;
   background: var(--facade-bg);
-  color: var(--secondary);
+  color: #FFFFFF;
   font: inherit;
-  font-size: 13px;
   cursor: pointer;
 }
+
+.video-facade img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-facade > span:not(.video-facade__play) { display: none; } /* the button's label says it */
+
+.video-facade__play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding-left: 3px;
+  border-radius: 999px;
+  background: rgba(15, 24, 27, .62);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28), 0 6px 18px rgba(0, 0, 0, .3);
+  transition: scale var(--snap-ms) var(--snap), background-color var(--snap-ms) var(--snap);
+}
+
+@media (hover: hover) {
+  .video-facade:hover .video-facade__play { background: rgba(15, 24, 27, .78); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .video-facade:hover .video-facade__play { scale: 1.06; }
+}
+
+.video-facade:active .video-facade__play { scale: .96; }
 
 .video-facade:focus-visible { outline-offset: -4px; }
 
@@ -1327,12 +1415,8 @@ html:not(.is-portfolio) .site-nav,
   color: var(--c-text);
   font-size: 13px;
   line-height: 1.5;
-  transition: background-color 150ms;
 }
 
-@media (hover: hover) {
-  .chip:hover { background: color-mix(in srgb, var(--c) 10%, transparent); }
-}
 
 /* ---------- Contact ---------- */
 .contact { padding-bottom: 96px; }
@@ -1577,10 +1661,6 @@ html:not(.is-portfolio) .site-nav,
 html.modal-open { overflow: hidden; }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 999.98px) {
-  .project-grid { grid-template-columns: minmax(0, 1fr); }
-}
-
 @media (max-width: 899.98px) {
   .skill-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -1596,10 +1676,7 @@ html.modal-open { overflow: hidden; }
   /* Nav: logo and name, with the section links behind a menu button */
   .site-nav-slot { height: calc(88px + env(safe-area-inset-top)); }
 
-  .site-nav {
-    padding-top: calc(16px + env(safe-area-inset-top));
-    padding-bottom: 16px;
-  }
+  .site-nav { --nav-pad: calc(16px - 10px * var(--shrink)); }
 
   .site-nav__home { font-size: 15px; }
   .site-nav__toggle { display: inline-flex; }
@@ -1695,31 +1772,28 @@ html.modal-open { overflow: hidden; }
   .project-card:hover .project-card__open { color: var(--heading); }
 }
 
+/* Hover only moves what can be clicked. Experience cards and skill chips aren't links, so an
+   experience card just gains a shadow and chips stay still. Project cards open, so they lift. */
+@media (hover: hover) {
+  .exp-card { transition: box-shadow var(--snap-ms) var(--snap); }
+  .exp-card:hover { box-shadow: 0 8px 24px var(--soft-shadow); }
+}
+
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .exp-card { transition: transform 200ms var(--ease-out-cubic), box-shadow 200ms var(--ease-out-cubic); }
-
-  .exp-card:hover {
-    transform: translateX(5px);
-    box-shadow: 0 8px 24px var(--soft-shadow);
-  }
-
   .project-card {
-    transition: transform 200ms var(--ease-out-cubic), box-shadow 200ms var(--ease-out-cubic), border-color 200ms, background-color 200ms;
+    transition:
+      transform var(--snap-ms) var(--snap),
+      box-shadow var(--snap-ms) var(--snap),
+      border-color var(--snap-ms) var(--snap),
+      background-color var(--snap-ms) var(--snap);
   }
 
   .project-card:hover {
-    transform: translateY(-4px) scale(1.02);
+    transform: translateY(-4px);
     box-shadow: 0 12px 24px var(--hover-shadow);
   }
 
-  .project-card:active { transform: scale(1); }
-
-  .chip { transition: transform 150ms var(--ease-out-cubic), background-color 150ms; }
-  .chip:hover { transform: scale(1.05); }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: reduce) {
-  .exp-card:hover { border-color: var(--hover-border); }
+  .project-card:active { transform: none; }
 }
 
 /* ---------- Print ---------- */

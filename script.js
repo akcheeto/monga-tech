@@ -1,5 +1,24 @@
 // Site behavior: theme, theme toggle, hero photo, stars, the landing-to-portfolio morph and the header colors.
 // Section behavior follows in the second block.
+
+// The springs from the motion principles, read from the CSS tokens so both share one source:
+// spring('snap') -> { ease: 'linear(...)', ms: time to settle completely, visual: when it looks
+// done, which is when anything that follows should start }.
+var spring = (function () {
+  var VISUAL = { snap: 250, glide: 450, throw: 450, pop: 350, sweep: 900, float: 1300, unfold: 800, burst: 180 };
+  var supported = window.CSS && CSS.supports && CSS.supports('transition-timing-function', 'linear(0, 1)');
+  var cache = {};
+  return function (name) {
+    if (cache[name]) return cache[name];
+    var style = getComputedStyle(document.documentElement);
+    return (cache[name] = {
+      ease: supported ? style.getPropertyValue('--' + name).trim() : 'cubic-bezier(.2, .8, .2, 1)',
+      ms: supported ? parseFloat(style.getPropertyValue('--' + name + '-ms')) : VISUAL[name],
+      visual: VISUAL[name]
+    });
+  };
+})();
+
 (function () {
   'use strict';
 
@@ -84,11 +103,11 @@
     warmedCopy.querySelector('img').removeAttribute('fetchpriority');
   }
 
-  // Resolves once the hero has loaded its new photo, or after 700ms at most.
-  function photoSettled() {
+  // Resolves once the hero has its new photo, or after `limit` ms, whichever is first.
+  function photoSettled(limit) {
     return new Promise(function (resolve) {
       if (!photo) { resolve(); return; }
-      var timer = setTimeout(done, 700);
+      var timer = setTimeout(done, limit);
       function done() {
         clearTimeout(timer);
         photo.removeEventListener('load', done);
@@ -100,22 +119,23 @@
     });
   }
 
+  // The knob slides and the page starts fading on the same click. The switch has its own live
+  // layer in the view transition (see the CSS), so its slide isn't frozen by the fade. The new
+  // photo gets up to 100ms to arrive; it is usually fetched already (see warmOtherPhoto).
+  // Reduced motion keeps the fade: only movement is removed.
   function chooseTheme(theme) {
     try { localStorage.setItem('theme', theme); } catch (e) {}
-    toggle.dataset.target = theme; // the knob slides right away
+    toggle.dataset.target = theme;
     toggle.setAttribute('aria-checked', String(theme === 'dark'));
-    if (!document.startViewTransition || reducedMotion.matches) {
+    if (!document.startViewTransition) {
       applyTheme(theme);
       return;
     }
-    // Let the knob land, then cross-fade the whole page into the other theme.
-    setTimeout(function () {
-      document.startViewTransition(function () {
-        var settled = photoSettled();
-        applyTheme(theme);
-        return settled;
-      });
-    }, 260);
+    document.startViewTransition(function () {
+      var settled = photoSettled(100);
+      applyTheme(theme);
+      return settled;
+    });
   }
 
   if (toggle) {
@@ -187,8 +207,7 @@
   var hero = document.querySelector('.combo-hero');
   var nav = document.getElementById('siteNav');
   if (hero && nav) {
-    var MORPH_MS = 850; // matches --morph-duration and --morph-ease in the CSS
-    var MORPH_EASE = 'cubic-bezier(.65, 0, .25, 1)';
+    var UNFOLD = spring('unfold'); // the CSS uses the same spring for --p (--morph-duration)
     var landingLayer = hero.querySelector('.hero-layer--landing');
     var landingName = hero.querySelector('.landing__name');
     var introName = hero.querySelector('.portfolio-intro h1');
@@ -204,21 +223,26 @@
       return { x: r.left - h.left, y: r.top - h.top, size: parseFloat(getComputedStyle(el).fontSize) };
     };
 
+    // The two names move together on the spring. Their cross-fade is keyed to how far the move
+    // has got (keyframe offsets are in the spring's progress, not in time): the old name is gone
+    // by 45% of the way, the new one is in by 80%.
     var glide = function (from, to) {
       var a = place(from);
       var b = place(to);
-      var timing = { duration: MORPH_MS, easing: MORPH_EASE };
+      var timing = { duration: UNFOLD.ms, easing: UNFOLD.ease };
       return [
         from.animate([
-          { transform: 'none' },
-          { transform: 'translate(' + (b.x - a.x) + 'px, ' + (b.y - a.y) + 'px) scale(' + b.size / a.size + ')' }
+          { transform: 'none', opacity: 1 },
+          { opacity: 1, offset: .15 },
+          { opacity: 0, offset: .45 },
+          { transform: 'translate(' + (b.x - a.x) + 'px, ' + (b.y - a.y) + 'px) scale(' + b.size / a.size + ')', opacity: 0 }
         ], timing),
-        from.animate([{ opacity: 1 }, { opacity: 1, offset: .2 }, { opacity: 0, offset: .5 }, { opacity: 0 }], MORPH_MS),
         to.animate([
-          { transform: 'translate(' + (a.x - b.x) + 'px, ' + (a.y - b.y) + 'px) scale(' + a.size / b.size + ')' },
-          { transform: 'none' }
-        ], timing),
-        to.animate([{ opacity: 0 }, { opacity: 0, offset: .42 }, { opacity: 1, offset: .72 }, { opacity: 1 }], MORPH_MS)
+          { transform: 'translate(' + (a.x - b.x) + 'px, ' + (a.y - b.y) + 'px) scale(' + a.size / b.size + ')', opacity: 0 },
+          { opacity: 0, offset: .45 },
+          { opacity: 1, offset: .8 },
+          { transform: 'none', opacity: 1 }
+        ], timing)
       ];
     };
 
@@ -245,9 +269,24 @@
         updateNav();
       };
 
-      if (reducedMotion.matches || !hero.animate) {
+      if (!hero.animate) {
         swap();
         return Promise.resolve();
+      }
+
+      // Reduced motion: nothing moves or resizes, the two views cross-fade on Snap.
+      if (reducedMotion.matches) {
+        morphing = true;
+        root.classList.add('is-morphing');
+        swap();
+        if (portfolio) updateIntroTones(1);
+        return new Promise(function (resolve) {
+          setTimeout(function () {
+            root.classList.remove('is-morphing');
+            morphing = false;
+            resolve();
+          }, spring('snap').ms);
+        });
       }
 
       morphing = true;
@@ -256,9 +295,10 @@
       var names = portfolio ? glide(landingName, introName) : glide(introName, landingName);
       swap();
       var toHeight = hero.offsetHeight;
+      if (portfolio) updateIntroTones(1); // measured on the final layout, so the text fades in right
       var animations = names.concat(hero.animate(
         [{ height: fromHeight + 'px' }, { height: toHeight + 'px' }],
-        { duration: MORPH_MS, easing: MORPH_EASE }
+        { duration: UNFOLD.ms, easing: UNFOLD.ease }
       ));
       // A short landing (phone landscape) may have been scrolled; settle at the top with the morph.
       if (portfolio && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -267,6 +307,7 @@
         root.classList.remove('is-morphing');
         morphing = false;
         updateNav();
+        updateIntroTones();
       });
     };
 
@@ -295,6 +336,24 @@
       openPortfolio();
     });
 
+    // On a touch screen, a swipe up (scrolling down) opens the portfolio too. The landing has
+    // touch-action: pinch-zoom, so the swipe doesn't also try to scroll the page.
+    var swipe = null;
+    landingLayer.addEventListener('touchstart', function (event) {
+      swipe = !inPortfolio() && event.touches.length === 1
+        ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+    }, { passive: true });
+    landingLayer.addEventListener('touchmove', function (event) {
+      if (!swipe || event.touches.length !== 1) return;
+      var dx = event.touches[0].clientX - swipe.x;
+      var dy = event.touches[0].clientY - swipe.y;
+      if (dy < -24 && -dy > Math.abs(dx)) {
+        swipe = null;
+        openPortfolio();
+      }
+    }, { passive: true });
+    landingLayer.addEventListener('touchend', function () { swipe = null; }, { passive: true });
+
     nav.querySelector('.site-nav__home').addEventListener('click', function (event) {
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
@@ -316,11 +375,12 @@
        --over: 1 while the photo is behind the nav, 0 once the page is. --tone per group (and
        --bar-tone for the glass): how light the text should be for the patch of photo behind it. */
     var navTicking = false;
-    var compact = null;
+    var lastScrolled = null;
+    var lastShrink = null;
     var lastOver = null;
-    var toneGroups = ['.site-nav__home', '.site-nav__links', '.site-nav__toggle'].map(function (selector) {
-      return { el: nav.querySelector(selector), tone: null, cloud: null };
-    });
+    var group = function (el) { return { el: el, tone: null, cloud: null }; };
+    var navGroups = Array.prototype.map.call(nav.querySelectorAll('.tone'), group);
+    var introGroups = Array.prototype.map.call(hero.querySelectorAll('.portfolio-intro .tone'), group);
 
     // A 64px-wide copy of the photo on screen, as relative luminance per pixel. Rebuilt whenever
     // the photo changes (theme, orientation); the file is same-origin, so the canvas is readable.
@@ -357,7 +417,7 @@
 
     // Luminance of every sampled photo pixel behind a box on screen, following object-fit: cover
     // and the header's object-position. Null when none of the photo is behind it.
-    var photoBehind = function (box, heroBox, map) {
+    var photoBehind = function (box, heroBox, map, progress) {
       var top = Math.max(box.top, heroBox.top);
       var bottom = Math.min(box.bottom, heroBox.bottom);
       if (bottom <= top || box.right <= box.left) return null;
@@ -367,7 +427,7 @@
       var heroStyle = getComputedStyle(hero);
       var posA = parseFloat(heroStyle.getPropertyValue('--pos-a')) / 100;
       var posB = parseFloat(heroStyle.getPropertyValue('--pos-b')) / 100;
-      var p = parseFloat(heroStyle.getPropertyValue('--p')) || 0;
+      var p = progress === undefined ? parseFloat(heroStyle.getPropertyValue('--p')) || 0 : progress;
       var offsetX = (heroBox.width - nw * scale) / 2;
       var offsetY = (heroBox.height - nh * scale) * (posA + (posB - posA) * p);
       var col = function (x) { return Math.min(map.cols - 1, Math.max(0, Math.floor((x - heroBox.left - offsetX) / scale / nw * map.cols))); };
@@ -410,43 +470,68 @@
       return Math.min(1, need / 0.7).toFixed(2);
     };
 
-    var updateTones = function () {
+    var setTone = function (group, values) {
+      var tone = toneFor(values, group.tone);
+      if (tone !== group.tone) {
+        group.tone = tone;
+        group.el.style.setProperty('--tone', tone);
+      }
+      var cloud = cloudFor(values, tone);
+      if (cloud !== group.cloud) {
+        group.cloud = cloud;
+        group.el.style.setProperty('--cloud', cloud);
+      }
+      return +tone;
+    };
+
+    // The header groups are measured across the bar's height, as the photo slides under them.
+    var updateNavTones = function () {
       var map = readPhoto();
       if (!map) return;
       var heroBox = hero.getBoundingClientRect();
       var navBox = nav.getBoundingClientRect();
       var sum = 0;
       var count = 0;
-      toneGroups.forEach(function (group) {
-        if (!group.el || !group.el.getClientRects().length) return;
+      navGroups.forEach(function (group) {
+        if (!group.el.getClientRects().length) return;
         var r = group.el.getBoundingClientRect();
-        // The group's own width, the nav bar's height: the glow reaches a little past the text.
+        // The group's own width, the bar's height: the glow reaches a little past the text.
         var values = photoBehind({ left: r.left - 8, right: r.right + 8, top: navBox.top + 4, bottom: navBox.bottom - 4 }, heroBox, map);
         if (!values) return;
-        var tone = toneFor(values, group.tone);
-        sum += +tone;
+        sum += setTone(group, values);
         count++;
-        if (tone !== group.tone) {
-          group.tone = tone;
-          group.el.style.setProperty('--tone', tone);
-        }
-        var cloud = cloudFor(values, tone);
-        if (cloud !== group.cloud) {
-          group.cloud = cloud;
-          group.el.style.setProperty('--cloud', cloud);
-        }
       });
       // The glass behind the bar takes the average, tinting dark under light text and light under dark.
       if (count) nav.style.setProperty('--bar-tone', (sum / count).toFixed(2));
     };
 
+    // The intro scrolls with the photo, so it only needs measuring when the layout or photo changes.
+    var updateIntroTones = function (progress) {
+      var map = readPhoto();
+      if (!map || !inPortfolio()) return;
+      var heroBox = hero.getBoundingClientRect();
+      introGroups.forEach(function (group) {
+        var r = group.el.getBoundingClientRect();
+        var values = photoBehind({ left: r.left - 4, right: r.right + 4, top: r.top - 4, bottom: r.bottom + 4 }, heroBox, map, progress);
+        if (values) setTone(group, values);
+      });
+    };
+
+    // The bar's size follows the scroll position frame by frame (no timed transition), so it
+    // keeps pace with a fling or the bounce at the top. Glass once anything is under it.
     var updateNav = function () {
       navTicking = false;
       if (!inPortfolio()) return;
-      var isCompact = window.scrollY > 24;
-      if (isCompact !== compact) {
-        compact = isCompact;
-        nav.classList.toggle('is-compact', isCompact);
+      var y = Math.max(0, window.scrollY);
+      var shrink = Math.min(1, y / 48).toFixed(3);
+      if (shrink !== lastShrink) {
+        lastShrink = shrink;
+        nav.style.setProperty('--shrink', shrink);
+      }
+      var scrolled = y > 4;
+      if (scrolled !== lastScrolled) {
+        lastScrolled = scrolled;
+        nav.classList.toggle('is-scrolled', scrolled);
       }
       // Flip once the photo's edge passes the middle of the nav; the CSS fades the change.
       var box = nav.getBoundingClientRect();
@@ -456,7 +541,7 @@
         lastOver = over;
         nav.style.setProperty('--over', over);
       }
-      updateTones();
+      updateNavTones();
     };
 
     var queueNav = function () {
@@ -465,13 +550,17 @@
       requestAnimationFrame(updateNav);
     };
 
+    var relayout = function () {
+      queueNav();
+      requestAnimationFrame(function () { updateIntroTones(); });
+    };
+
     window.addEventListener('scroll', queueNav, { passive: true });
-    window.addEventListener('resize', queueNav);
-    nav.addEventListener('transitionend', function (event) {
-      if (event.target === nav) queueNav(); // the compact padding changes the nav's height
-    });
-    if (photo) photo.addEventListener('load', queueNav); // a new photo for the theme or orientation
+    window.addEventListener('resize', relayout);
+    if (photo) photo.addEventListener('load', relayout); // a new photo for the theme or orientation
+    if (document.fonts) document.fonts.ready.then(relayout);
     updateNav();
+    updateIntroTones();
   }
 })();
 
@@ -481,44 +570,41 @@
   'use strict';
 
   var motion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
-  var EASE_OUT_CUBIC = 'cubic-bezier(.215, .61, .355, 1)';
-  var EASE_OUT_QUAD = 'cubic-bezier(.25, .46, .45, .94)';
-  var EASE_IN_CUBIC = 'cubic-bezier(.55, .055, .675, .19)';
+  var SNAP = spring('snap');
+  var GLIDE = spring('glide');
 
-  /* ---------- Scroll reveals: once per element ---------- */
-  function animateIn(el, from, duration, easing, delay) {
-    el.animate([from, { opacity: 1, transform: 'none' }], {
-      duration: duration,
-      easing: easing,
-      delay: delay || 0,
-      fill: 'backwards'
-    });
+  /* ---------- Scroll reveals: once per element ----------
+     Movement on Glide, the fade on Snap, as the principles ask. */
+  function animateIn(el, transform, delay) {
+    var timing = function (curve) { return { duration: curve.ms, easing: curve.ease, delay: delay || 0, fill: 'backwards' }; };
+    el.animate([{ transform: transform }, { transform: 'none' }], timing(GLIDE));
+    el.animate([{ opacity: 0 }, { opacity: 1 }], timing(SNAP));
   }
 
-  function stagger(items, from, duration, easing, start, step) {
+  function stagger(items, transform, start, step) {
     items.forEach(function (item, index) {
-      animateIn(item, from, duration, easing, start + index * step);
+      animateIn(item, transform, start + index * step);
     });
   }
 
   var reveals = {
     'section-title': function (el) {
-      animateIn(el, { opacity: 0, transform: 'translateY(12px)' }, 350, EASE_OUT_CUBIC);
+      animateIn(el, 'translateY(12px)');
     },
     'contact__body': function (el) {
-      animateIn(el, { opacity: 0, transform: 'translateY(12px)' }, 350, EASE_OUT_CUBIC);
+      animateIn(el, 'translateY(12px)');
     },
     'exp-card': function (el) {
-      animateIn(el, { opacity: 0, transform: 'translateX(-20px)' }, 400, EASE_OUT_CUBIC);
-      stagger(el.querySelectorAll('.exp-card__bullets li'), { opacity: 0, transform: 'translateX(-10px)' }, 300, EASE_OUT_QUAD, 120, 30);
+      animateIn(el, 'translateX(-20px)');
+      stagger(el.querySelectorAll('.exp-card__bullets li'), 'translateX(-10px)', 120, 30);
     },
     'project-card': function (el) {
-      animateIn(el, { opacity: 0, transform: 'translateY(20px) scale(.98)' }, 350, EASE_OUT_CUBIC);
-      stagger(el.querySelectorAll('.tag'), { opacity: 0, transform: 'scale(.85)' }, 250, EASE_OUT_CUBIC, 200, 30);
+      animateIn(el, 'translateY(20px)');
+      stagger(el.querySelectorAll('.tag'), 'scale(.85)', 200, 30);
     },
     'skill-card': function (el) {
-      animateIn(el, { opacity: 0, transform: 'translateY(15px)' }, 350, EASE_OUT_CUBIC);
-      stagger(el.querySelectorAll('.chip'), { opacity: 0, transform: 'scale(.92)' }, 250, EASE_OUT_CUBIC, 150, 20);
+      animateIn(el, 'translateY(15px)');
+      stagger(el.querySelectorAll('.chip'), 'scale(.92)', 150, 20);
     }
   };
 
@@ -611,7 +697,17 @@
     document.body.style.paddingRight = '';
   }
 
-  function openModal(dialog, opener) {
+  // Each project has a link: its card's id. Opening a project puts that link in the address bar
+  // (a history entry, so Back closes it); loading the link lands on the card.
+  function cardFor(dialog) {
+    var opener = document.querySelector('[data-modal="' + dialog.id + '"]');
+    return opener && opener.closest('.project-card');
+  }
+
+  // A centred card: the backdrop fades on Snap, the panel rises 16px on Glide as it fades in on
+  // Snap, and leaves the same way. Closing doesn't wait for the settle: the dialog goes at Snap's
+  // visual duration, when the fade has all but finished.
+  function openModal(dialog, opener, fromHistory) {
     if (openDialog) return;
     stopVideos();
     openDialog = dialog;
@@ -619,34 +715,43 @@
     lockScroll();
     dialog.showModal();
     dialog.scrollTop = 0;
-    if (motion) {
-      var panel = dialog.querySelector('.modal__panel');
-      dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: EASE_OUT_QUAD });
-      animateIn(panel, { opacity: 0, transform: 'translateY(15px) scale(.95)' }, 250, EASE_OUT_CUBIC, 30);
-    }
+    var card = cardFor(dialog);
+    if (!fromHistory && card) history.pushState({ modal: dialog.id }, '', '#' + card.id);
+    var panel = dialog.querySelector('.modal__panel');
+    dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SNAP.ms, easing: SNAP.ease });
+    panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SNAP.ms, easing: SNAP.ease });
+    if (motion) panel.animate([{ transform: 'translateY(16px)' }, { transform: 'none' }], { duration: GLIDE.ms, easing: GLIDE.ease });
   }
 
-  function closeModal() {
+  function closeModal(fromHistory) {
     if (!openDialog || closing) return;
     var dialog = openDialog;
-    if (!motion) {
-      dialog.close();
+    // Opened from this page: step back through history, and popstate closes it from there.
+    if (fromHistory !== true && history.state && history.state.modal === dialog.id) {
+      history.back();
       return;
     }
     closing = true;
     var panel = dialog.querySelector('.modal__panel');
     var exits = [
-      dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: EASE_IN_CUBIC, fill: 'forwards' }),
-      panel.animate([
-        { opacity: 1, transform: 'none' },
-        { opacity: 0, transform: 'translateY(15px) scale(.95)' }
-      ], { duration: 180, easing: EASE_IN_CUBIC, fill: 'forwards' })
+      dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SNAP.ms, easing: SNAP.ease, fill: 'forwards' }),
+      panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SNAP.ms, easing: SNAP.ease, fill: 'forwards' })
     ];
-    Promise.all(exits.map(function (exit) { return exit.finished; })).then(function () {
+    if (motion) exits.push(panel.animate([{ transform: 'none' }, { transform: 'translateY(16px)' }], { duration: GLIDE.ms, easing: GLIDE.ease, fill: 'forwards' }));
+    setTimeout(function () {
       dialog.close();
       exits.forEach(function (exit) { exit.cancel(); });
-    });
+    }, SNAP.visual);
   }
+
+  window.addEventListener('popstate', function () {
+    var wanted = history.state && history.state.modal;
+    if (openDialog && openDialog.id !== wanted) closeModal(true);
+    else if (!openDialog && wanted) {
+      var dialog = document.getElementById(wanted);
+      if (dialog) openModal(dialog, document.querySelector('[data-modal="' + wanted + '"]'), true);
+    }
+  });
 
   // Runs for every way a dialog can close, including the browser's own Esc handling.
   function onDialogClosed() {
@@ -717,7 +822,7 @@
       if (motion) {
         resumeAnimation = resumeViewer.animate(
           [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-10px)' }],
-          { duration: 250, easing: EASE_IN_CUBIC, fill: 'forwards' }
+          { duration: SNAP.visual, easing: SNAP.ease, fill: 'forwards' }
         );
         var closingAnimation = resumeAnimation;
         closingAnimation.onfinish = function () {
@@ -734,7 +839,7 @@
       if (motion) {
         resumeAnimation = resumeViewer.animate(
           [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }],
-          { duration: 300, easing: EASE_OUT_CUBIC }
+          { duration: GLIDE.ms, easing: GLIDE.ease }
         );
       }
       setTimeout(function () {

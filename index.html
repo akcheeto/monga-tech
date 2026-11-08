@@ -50,14 +50,14 @@
 <body>
   <nav class="site-nav" id="siteNav" aria-label="Sections">
     <div class="container site-nav__inner">
-      <a class="site-nav__home" href="#top" aria-label="Akshit Monga, back to the start">
+      <a class="site-nav__home tone" href="#top" aria-label="Akshit Monga, back to the start">
         <img src="assets/logos/ak-logo.png" width="56" height="56" alt="">
         <span class="site-nav__name">Akshit Monga</span>
       </a>
-      <button class="site-nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Menu">
+      <button class="site-nav__toggle tone" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Menu">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
-      <ul class="site-nav__links" id="navMenu">
+      <ul class="site-nav__links tone" id="navMenu">
         <li><a class="nav-link" href="#experience">Experience</a></li>
         <li><a class="nav-link" href="#projects">Projects</a></li>
         <li><a class="nav-link" href="#skills">Skills</a></li>
@@ -121,13 +121,13 @@
       <div class="site-nav-slot"></div><!-- room for the fixed nav -->
 
       <div class="portfolio-intro container photo-text">
-        <h1 tabindex="-1">Akshit Monga</h1>
-        <p class="portfolio-intro__text">Biomedical engineering graduate and robot operator at Physical Intelligence, applying to Electrical and Computer Engineering master's programs for Fall 2027. I combine hardware and software to change how people use medical devices, and I'm most interested in brain–computer interfaces.</p>
+        <h1 class="tone" tabindex="-1">Akshit Monga</h1>
+        <p class="portfolio-intro__text tone">Biomedical engineering graduate and robot operator at Physical Intelligence, applying to Electrical and Computer Engineering master's programs for Fall 2027. I combine hardware and software to change how people use medical devices, and I'm most interested in brain–computer interfaces.</p>
         <div class="portfolio-intro__actions">
           <button class="btn-primary" id="resumeToggle" type="button" aria-expanded="false" aria-controls="resumeViewer">Resume (PDF)</button>
-          <a class="photo-link" href="https://www.linkedin.com/in/ak-creates/" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="photo-link" href="https://github.com/akcheeto" target="_blank" rel="noopener">GitHub</a>
-          <a class="photo-link" href="#contact">Email</a>
+          <a class="photo-link tone" href="https://www.linkedin.com/in/ak-creates/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="photo-link tone" href="https://github.com/akcheeto" target="_blank" rel="noopener">GitHub</a>
+          <a class="photo-link tone" href="#contact">Email</a>
         </div>
       </div>
     </div>
@@ -242,7 +242,7 @@
     <section id="projects" class="section">
       <h2 class="section-title">Projects</h2>
       <div class="project-grid">
-        <article class="project-card">
+        <article class="project-card" id="prosthetic-hand">
           <div class="project-card__media">
             <img class="on-white" src="assets/images/cards/emg-envelope.webp" width="1360" height="552" loading="lazy" alt="EMG signal envelope from forearm muscle recordings">
           </div>
@@ -262,7 +262,7 @@
           </div>
         </article>
 
-        <article class="project-card">
+        <article class="project-card" id="dfx-chatbot">
           <div class="project-card__media">
             <img class="pos-top" src="assets/images/cards/dfx-chatbot.webp" width="1240" height="688" loading="lazy" alt="Screenshot of the design-for-manufacturability chat assistant">
           </div>
@@ -281,7 +281,7 @@
           </div>
         </article>
 
-        <article class="project-card">
+        <article class="project-card" id="coronary-stent">
           <div class="project-card__media">
             <img src="assets/images/cards/stent-1.webp" width="1360" height="802" loading="lazy" alt="FEA stress plot of a coronary stent geometry">
           </div>
@@ -299,7 +299,7 @@
           </div>
         </article>
 
-        <article class="project-card">
+        <article class="project-card" id="pfa-catheter">
           <div class="project-card__media">
             <img src="assets/images/cards/pfa-catheter.webp" width="1360" height="1088" loading="lazy" alt="Concept model of a flower-configuration ablation catheter tip">
           </div>
@@ -317,9 +317,13 @@
           </div>
         </article>
 
-        <article class="project-card">
-          <div class="project-card__media">
-            <img class="on-white fit-contain" src="assets/images/cards/microneedle-chart.webp" width="1350" height="704" loading="lazy" alt="Chart of insulin concentration over time through a microneedle">
+        <article class="project-card" id="microneedle-insulin">
+          <div class="project-card__media project-card__media--video">
+            <button class="video-facade" type="button" data-video="Rw4mbitg494" data-title="Microneedle insulin delivery video" aria-label="Play microneedle insulin delivery video">
+              <img src="assets/images/cards/yt-Rw4mbitg494.webp" width="1280" height="720" loading="lazy" alt="">
+              <span class="video-facade__play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+              <span>Microneedle insulin delivery video</span>
+            </button>
           </div>
           <div class="project-card__body">
             <div class="project-card__head">
@@ -336,10 +340,11 @@
           </div>
         </article>
 
-        <article class="project-card">
+        <article class="project-card" id="finger-prosthesis">
           <div class="project-card__media project-card__media--video">
             <button class="video-facade" type="button" data-video="XLHgE2Hd5W0" data-title="Finger prosthesis assembly walkthrough" aria-label="Play assembly walkthrough video">
-              <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="27" stroke="currentColor" stroke-width="1.5"/><path d="M23 19.5v17l14-8.5-14-8.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <img src="assets/images/cards/yt-XLHgE2Hd5W0.webp" width="1280" height="720" loading="lazy" alt="">
+              <span class="video-facade__play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
               <span>Assembly walkthrough video</span>
             </button>
           </div>
@@ -529,7 +534,8 @@
       <button class="modal__close" type="button" aria-label="Close">&times;</button>
       <div class="modal__video">
         <button class="video-facade" type="button" data-video="Rw4mbitg494" data-title="Microneedle insulin delivery video" aria-label="Play microneedle insulin delivery video">
-          <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="27" stroke="currentColor" stroke-width="1.5"/><path d="M23 19.5v17l14-8.5-14-8.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <img src="assets/images/cards/yt-Rw4mbitg494.webp" width="1280" height="720" loading="lazy" alt="">
+              <span class="video-facade__play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
           <span>Microneedle insulin delivery video</span>
         </button>
       </div>
@@ -655,7 +661,8 @@
       <button class="modal__close" type="button" aria-label="Close">&times;</button>
       <div class="modal__video">
         <button class="video-facade" type="button" data-video="XLHgE2Hd5W0" data-title="Finger prosthesis assembly walkthrough" aria-label="Play assembly walkthrough video">
-          <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle cx="28" cy="28" r="27" stroke="currentColor" stroke-width="1.5"/><path d="M23 19.5v17l14-8.5-14-8.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <img src="assets/images/cards/yt-XLHgE2Hd5W0.webp" width="1280" height="720" loading="lazy" alt="">
+              <span class="video-facade__play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
           <span>Assembly walkthrough video</span>
         </button>
       </div>
